@@ -27,8 +27,8 @@ export default class ErrorBoundary extends React.Component {
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="mt-4 rounded-lg bg-ink px-4 py-2 text-sm text-white
-                dark:bg-white dark:text-ink"
+              className="mt-4 rounded-lg bg-accent px-4 py-2 text-sm text-white
+                dark:bg-accent dark:text-white"
             >
               Muat Ulang
             </button>

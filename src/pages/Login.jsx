@@ -77,7 +77,7 @@ export default function Login() {
       <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
         <div className="w-full max-w-sm">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-ink text-white text-sm font-semibold dark:bg-white dark:text-ink">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-white text-sm font-semibold dark:bg-accent dark:text-white">
               A
             </div>
             <span className="text-sm font-semibold text-ink dark:text-white">
@@ -171,9 +171,9 @@ export default function Login() {
               type="submit"
               disabled={submitting}
               className="group inline-flex w-full items-center justify-center gap-2 rounded-lg
-                bg-ink px-4 py-2.5 text-sm font-medium text-white
-                hover:bg-ink/90 disabled:opacity-60 disabled:cursor-not-allowed transition
-                dark:bg-white dark:text-ink dark:hover:bg-white/90"
+                bg-accent px-4 py-2.5 text-sm font-medium text-white
+                hover:bg-accent/90 disabled:opacity-60 disabled:cursor-not-allowed transition
+                dark:bg-accent dark:text-white dark:hover:brightness-90"
             >
               {submitting ? "Memproses…" : "Masuk"}
               {!submitting && (

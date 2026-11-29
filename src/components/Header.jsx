@@ -19,6 +19,7 @@ export default function Header({
   pageTitle,
   onShowHelp,
   onShowProfile,
+  onShowSettings,
 }) {
   const [openNotif, setOpenNotif] = useState(false);
   const [openProfile, setOpenProfile] = useState(false);
@@ -181,15 +182,19 @@ export default function Header({
                     onShowProfile?.();
                   }}
                   className="w-full px-4 py-2 text-left hover:bg-surface hover:text-ink
-            dark:hover:bg-slate-800 dark:hover:text-white"
+      dark:hover:bg-slate-800 dark:hover:text-white"
                 >
                   Profile
                 </button>
               </li>
               <li>
                 <button
+                  onClick={() => {
+                    setOpenProfile(false);
+                    onShowSettings?.();
+                  }}
                   className="w-full px-4 py-2 text-left hover:bg-surface hover:text-ink
-          dark:hover:bg-slate-800 dark:hover:text-white"
+      dark:hover:bg-slate-800 dark:hover:text-white"
                 >
                   Settings
                 </button>
@@ -198,7 +203,7 @@ export default function Header({
                 <button
                   onClick={logout}
                   className="w-full px-4 py-2 text-left text-rose-600 hover:bg-rose-50
-            dark:text-rose-400 dark:hover:bg-rose-500/10"
+      dark:text-rose-400 dark:hover:bg-rose-500/10"
                 >
                   Logout
                 </button>

@@ -12,8 +12,7 @@ import {
 import Swal from "sweetalert2";
 import ProductFilter from "../components/ProductFilter";
 import ProductDetailDrawer from "../components/ProductDetailDrawer";
-
-const PAGE_SIZE = 5;
+import {useSettings} from "../context/SettingsContext";
 
 const DEFAULT_FILTERS = {
   stock: "all", // all | out | low | available
@@ -28,6 +27,9 @@ export default function Product({onAdd, onEdit}) {
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
+  const {settings} = useSettings();
+
+  const PAGE_SIZE = settings.itemsPerPage;
 
   // Detail drawer state
   const [detailOpen, setDetailOpen] = useState(false);
@@ -239,9 +241,9 @@ export default function Product({onAdd, onEdit}) {
         <button
           onClick={handleAdd}
           className="inline-flex items-center justify-center gap-2 rounded-lg
-            bg-ink px-4 py-2.5 text-sm font-medium text-white
-            hover:bg-ink/90 transition
-            dark:bg-white dark:text-ink dark:hover:bg-white/90"
+            bg-accent px-4 py-2.5 text-sm font-medium text-white
+            hover:bg-accent/90 transition
+            dark:bg-accent dark:text-white dark:hover:brightness-90"
         >
           <PlusIcon className="h-4 w-4" />
           Tambah Produk

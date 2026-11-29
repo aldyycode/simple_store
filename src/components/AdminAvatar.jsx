@@ -11,7 +11,7 @@ export default function AdminAvatar({admin, size = "md", className = ""}) {
   return (
     <div
       className={`relative shrink-0 overflow-hidden rounded-full flex items-center justify-center
-        bg-ink text-white font-semibold
+        bg-accent text-white font-semibold
         dark:bg-slate-700 dark:text-slate-200
         ${sizes[size] || sizes.md} ${className}`}
     >

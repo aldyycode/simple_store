@@ -285,9 +285,9 @@ export default function UserForm({onBack}) {
           <button
             type="submit"
             disabled={submitting || uploading}
-            className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white
-              hover:bg-ink/90 disabled:opacity-50 disabled:cursor-not-allowed
-              dark:bg-white dark:text-ink dark:hover:bg-white/90"
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white
+              hover:bg-accent/90 disabled:opacity-50 disabled:cursor-not-allowed
+              dark:bg-accent dark:text-white dark:hover:brightness-90"
           >
             {submitting ? "Menyimpan…" : "Simpan"}
           </button>

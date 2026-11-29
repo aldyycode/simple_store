@@ -9,23 +9,34 @@ import Users from "./pages/Users";
 import UserForm from "./pages/UserForm";
 import UserEdit from "./pages/UserEdit";
 import Profile from "./pages/Profile";
+import Settings from "./pages/Settings";
 
 export default function App() {
   const [productView, setProductView] = useState({name: "list", id: null});
   const [userView, setUserView] = useState({name: "list", id: null});
   const [showProfile, setShowProfile] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
 
   const resetProduct = () => setProductView({name: "list", id: null});
   const resetUser = () => setUserView({name: "list", id: null});
-  const closeProfile = () => setShowProfile(false);
 
   return (
     <ProtectedRoute>
-      <Layout onShowProfile={() => setShowProfile(true)}>
+      <Layout
+        onShowProfile={() => {
+          setShowProfile(true);
+          setShowSettings(false);
+        }}
+        onShowSettings={() => {
+          setShowSettings(true);
+          setShowProfile(false);
+        }}
+      >
         {(pageTitle, navigate) => {
-          if (showProfile) {
-            return <Profile onBack={closeProfile} />;
-          }
+          if (showProfile)
+            return <Profile onBack={() => setShowProfile(false)} />;
+          if (showSettings)
+            return <Settings onBack={() => setShowSettings(false)} />;
 
           if (pageTitle === "Product") {
             if (productView.name === "add")
@@ -62,6 +73,7 @@ export default function App() {
                 resetProduct();
                 resetUser();
                 setShowProfile(false);
+                setShowSettings(false);
               }}
             />
           );

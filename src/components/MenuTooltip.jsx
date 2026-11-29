@@ -31,7 +31,7 @@ export default function MenuTooltip({anchorRef, open, label, shortcut}) {
       role="tooltip"
       style={{top: pos.top, left: pos.left}}
       className="pointer-events-none fixed z-[100] -translate-y-1/2
-        whitespace-nowrap rounded-lg border border-line bg-ink px-2.5 py-1.5
+        whitespace-nowrap rounded-lg border border-line bg-accent px-2.5 py-1.5
         text-xs font-medium text-white shadow-lg
         animate-fade-in
         dark:border-slate-700 dark:bg-slate-800 dark:text-white"

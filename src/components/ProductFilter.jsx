@@ -66,7 +66,7 @@ export default function ProductFilter({filters, onChange}) {
         className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition
           ${
             activeCount > 0
-              ? "border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-ink"
+              ? "border-ink bg-accent text-white dark:border-white dark:bg-accent dark:text-white"
               : "border-line bg-white text-muted hover:text-ink hover:bg-surface dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
           }`}
       >
@@ -183,8 +183,8 @@ export default function ProductFilter({filters, onChange}) {
             </button>
             <button
               onClick={apply}
-              className="rounded-lg bg-ink px-3 py-1.5 text-xs font-medium text-white
-                hover:bg-ink/90 dark:bg-white dark:text-ink dark:hover:bg-white/90"
+              className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white
+                hover:bg-accent/90 dark:bg-accent dark:text-white dark:hover:brightness-90"
             >
               Terapkan
             </button>

@@ -3,6 +3,8 @@ import {ArrowLeftIcon} from "@heroicons/react/24/outline";
 import Swal from "sweetalert2";
 import ImageUploader from "../components/ImageUploader";
 import supabase from "../config/supabaseClient";
+import {useSettings} from "../context/SettingsContext";
+import {playNotificationSound} from "../utils/notifySound";
 
 export default function ProductForm({onBack}) {
   const [form, setForm] = useState({name: "", price: "", stock: ""});
@@ -66,6 +68,7 @@ export default function ProductForm({onBack}) {
     e.preventDefault();
 
     if (!form.name || !form.price || !form.stock) {
+      if (settings.soundNotifications) playNotificationSound();
       return Swal.fire({
         icon: "warning",
         title: "Lengkapi data",
@@ -134,6 +137,7 @@ export default function ProductForm({onBack}) {
     }
   };
 
+  const {settings} = useSettings();
   /* ------------------------------- Render ------------------------------- */
   return (
     <section className="space-y-6 max-w-2xl">
@@ -232,9 +236,9 @@ export default function ProductForm({onBack}) {
           <button
             type="submit"
             disabled={submitting || uploading}
-            className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white
-              hover:bg-ink/90 disabled:opacity-50 disabled:cursor-not-allowed
-              dark:bg-white dark:text-ink dark:hover:bg-white/90"
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white
+              hover:bg-accent/90 disabled:opacity-50 disabled:cursor-not-allowed
+              dark:bg-accent dark:text-white dark:hover:brightness-90"
           >
             {submitting ? "Menyimpan…" : "Simpan"}
           </button>

@@ -9,14 +9,9 @@ import {
 import Swal from "sweetalert2";
 import {getShortcutLabel} from "../config/shortcuts";
 import {useAuth} from "../context/AuthContext";
-import MenuTooltip from "./MenuTooltip";
+import {useTranslation} from "../hooks/useTranslation";
 import AdminAvatar from "./AdminAvatar";
-
-const MENU = [
-  {label: "Dashboard", icon: HomeIcon},
-  {label: "Users", icon: UsersIcon},
-  {label: "Product", icon: ShoppingBagIcon},
-];
+import MenuTooltip from "./MenuTooltip";
 
 export default function Sidebar({
   collapsed,
@@ -26,9 +21,16 @@ export default function Sidebar({
   onCloseMobile,
 }) {
   const {admin, logout} = useAuth();
+  const {t} = useTranslation();
   const width = collapsed ? "md:w-[72px]" : "md:w-64";
   const itemRefs = useRef({});
   const [hovered, setHovered] = useState(null);
+
+  const MENU = [
+    {key: "Dashboard", label: t("dashboard"), icon: HomeIcon},
+    {key: "Users", label: t("users"), icon: UsersIcon},
+    {key: "Product", label: t("product"), icon: ShoppingBagIcon},
+  ];
 
   const handleLogout = async () => {
     const isDark = document.documentElement.classList.contains("dark");
@@ -63,7 +65,7 @@ export default function Sidebar({
       {/* Logo */}
       <div className="flex h-16 items-center justify-between px-4 border-b border-line dark:border-slate-800">
         <div className="flex items-center gap-2 overflow-hidden">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink text-white text-sm font-semibold dark:bg-white dark:text-ink">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-sm font-semibold">
             A
           </div>
           <span
@@ -87,41 +89,38 @@ export default function Sidebar({
         <ul className="space-y-1">
           {MENU.map((item) => {
             const Icon = item.icon;
-            const active = activeMenu === item.label;
-            const shortcut = getShortcutLabel(item.label);
-            const isHover = hovered === item.label;
+            const active = activeMenu === item.key;
+            const shortcut = getShortcutLabel(item.key);
+            const isHover = hovered === item.key;
 
             return (
-              <li key={item.label}>
+              <li key={item.key}>
                 <button
-                  ref={(el) => (itemRefs.current[item.label] = el)}
+                  ref={(el) => (itemRefs.current[item.key] = el)}
                   onClick={() => onMenuClick(item)}
-                  onMouseEnter={() => setHovered(item.label)}
+                  onMouseEnter={() => setHovered(item.key)}
                   onMouseLeave={() => setHovered(null)}
-                  onFocus={() => setHovered(item.label)}
+                  onFocus={() => setHovered(item.key)}
                   onBlur={() => setHovered(null)}
-                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors
+                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors border-l-2
                     ${
                       active
-                        ? "bg-white text-ink shadow-sm ring-1 ring-line dark:bg-slate-800 dark:text-white dark:ring-slate-700"
-                        : "text-muted hover:bg-white hover:text-ink dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
-                    }`}
+                        ? "bg-white text-ink shadow-sm ring-1 ring-line border-accent dark:bg-slate-800 dark:text-white dark:ring-slate-700"
+                        : "text-muted hover:bg-white hover:text-ink border-transparent dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                    }
+                  `}
                 >
                   <Icon className="h-5 w-5 shrink-0" />
                   <span
                     className={`whitespace-nowrap transition-opacity flex-1 text-left
-                      ${
-                        collapsed
-                          ? "md:opacity-0 md:w-0 md:overflow-hidden"
-                          : "opacity-100"
-                      }`}
+                      ${collapsed ? "md:opacity-0 md:w-0 md:overflow-hidden" : "opacity-100"}`}
                   >
                     {item.label}
                   </span>
                 </button>
 
                 <MenuTooltip
-                  anchorRef={{current: itemRefs.current[item.label]}}
+                  anchorRef={{current: itemRefs.current[item.key]}}
                   open={isHover}
                   label={item.label}
                   shortcut={shortcut}
@@ -138,9 +137,7 @@ export default function Sidebar({
           className={`flex items-center gap-3 rounded-lg px-2 py-2
             ${collapsed ? "md:justify-center" : ""}`}
         >
-          <div className="h-9 w-9 shrink-0 rounded-full bg-ink/10 flex items-center justify-center text-xs font-semibold text-ink dark:bg-slate-700 dark:text-slate-200">
-            <AdminAvatar admin={admin} size="md" />
-          </div>
+          <AdminAvatar admin={admin} size="md" />
           <div className={`min-w-0 flex-1 ${collapsed ? "md:hidden" : ""}`}>
             <p className="truncate text-sm font-medium text-ink dark:text-white">
               {admin?.username || "Admin"}

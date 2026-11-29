@@ -11,14 +11,16 @@ import {
 } from "@heroicons/react/24/outline";
 import Swal from "sweetalert2";
 import UserDetailDrawer from "../components/UserDetailDrawer";
-
-const PAGE_SIZE = 5;
+import {useSettings} from "../context/SettingsContext";
 
 export default function Users({onAdd, onEdit}) {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const {settings} = useSettings();
+
+  const PAGE_SIZE = settings.itemsPerPage;
 
   // Drawer state
   const [detailOpen, setDetailOpen] = useState(false);
@@ -205,9 +207,9 @@ export default function Users({onAdd, onEdit}) {
         <button
           onClick={handleAdd}
           className="inline-flex items-center justify-center gap-2 rounded-lg
-            bg-ink px-4 py-2.5 text-sm font-medium text-white
-            hover:bg-ink/90 transition
-            dark:bg-white dark:text-ink dark:hover:bg-white/90"
+            bg-accent px-4 py-2.5 text-sm font-medium text-white
+            hover:bg-accent/90 transition
+            dark:bg-accent dark:text-white dark:hover:brightness-90"
         >
           <PlusIcon className="h-4 w-4" />
           Tambah User

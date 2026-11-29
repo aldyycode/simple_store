@@ -158,8 +158,8 @@ export default function UserDetailDrawer({
               <button
                 onClick={() => onEdit?.(user)}
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg
-                  bg-ink px-3 py-2 text-sm font-medium text-white hover:bg-ink/90 transition
-                  dark:bg-white dark:text-ink dark:hover:bg-white/90"
+                  bg-accent px-3 py-2 text-sm font-medium text-white hover:bg-accent/90 transition
+                  dark:bg-accent dark:text-white dark:hover:brightness-90"
               >
                 <PencilSquareIcon className="h-4 w-4" />
                 Edit
