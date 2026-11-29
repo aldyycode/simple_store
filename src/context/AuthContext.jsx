@@ -71,22 +71,26 @@ export function AuthProvider({children}) {
   /** Refresh data admin dari DB (mis. setelah ganti foto) */
   const refreshAdmin = async () => {
     if (!admin?.id) return;
+
     const {data, error} = await supabase
       .from("admin")
       .select("id, username, email, photo")
       .eq("id", admin.id)
       .maybeSingle();
 
-    if (!error && data) {
-      const updated = {
-        ...admin,
-        username: data.username,
-        email: data.email,
-        photo: data.photo || "",
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-      setAdmin(updated);
+    if (error || !data) {
+      console.error("[AUTH] refreshAdmin error:", error);
+      return;
     }
+
+    const updated = {
+      ...admin,
+      username: data.username,
+      email: data.email,
+      photo: data.photo || "",
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    setAdmin(updated);
   };
 
   return (

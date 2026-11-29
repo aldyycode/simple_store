@@ -39,7 +39,9 @@ export default function Profile({onBack}) {
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/(^-|-$)/g, "") || "admin";
-      const fileName = `${safeName}-${id}.${ext}`;
+
+      // ✅ Nama file unik agar browser tidak pakai cache
+      const fileName = `${safeName}-${id}-${Date.now()}.${ext}`;
 
       const {error: upErr} = await supabase.storage
         .from(BUCKET)
@@ -92,8 +94,10 @@ export default function Profile({onBack}) {
 
     setSubmitting(true);
     try {
+      // 1. Upload file baru (nama unik)
       const photoUrl = await uploadAvatar(photoFile, admin.username, admin.id);
 
+      // 2. Update kolom photo di tabel admin
       const {error: updateError} = await supabase
         .from("admin")
         .update({[COLUMN]: photoUrl})
@@ -101,11 +105,15 @@ export default function Profile({onBack}) {
 
       if (updateError) throw updateError;
 
-      // Hapus file lama (best-effort)
+      // 3. Hapus file lama di Storage (best-effort)
       if (admin?.photo) await removeOldFile(admin.photo);
 
-      // Refresh session agar header/sidebar langsung update
+      // 4. Refresh session di context + localStorage
       await refreshAdmin();
+
+      // 5. Update preview lokal juga (agar halaman profil langsung berubah)
+      setPhotoPreview(photoUrl);
+      setPhotoFile(null);
 
       await Swal.fire({
         icon: "success",
@@ -115,7 +123,7 @@ export default function Profile({onBack}) {
         showConfirmButton: false,
         ...swalTheme,
       });
-      onBack?.();
+      // JANGAN onBack() — biarkan user lihat perubahan di halaman profil
     } catch (err) {
       Swal.fire({
         icon: "error",
