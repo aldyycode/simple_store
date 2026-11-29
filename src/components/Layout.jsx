@@ -4,7 +4,7 @@ import Header from "./Header";
 import ShortcutHelp from "./ShortcutHelp";
 import {useShortcuts} from "../hooks/useShortcuts";
 
-export default function Layout({children}) {
+export default function Layout({children, onShowProfile}) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState("Dashboard");
@@ -19,18 +19,11 @@ export default function Layout({children}) {
 
   const handleMenuClick = (item) => navigate(item.label);
 
-  // Shortcut Alt+1/2/3 → pindah halaman, "?" → buka bantuan
   useShortcuts(navigate, () => setHelpOpen(true));
 
   return (
     <div className="flex h-screen overflow-hidden bg-white dark:bg-slate-950">
-      {/* Backdrop mobile */}
-      <div
-        onClick={() => setMobileOpen(false)}
-        className={`fixed inset-0 z-30 bg-ink/30 dark:bg-black/60 backdrop-blur-sm transition-opacity md:hidden
-          ${mobileOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
-      />
-
+      {/* backdrop ... */}
       <Sidebar
         collapsed={collapsed}
         mobileOpen={mobileOpen}
@@ -45,7 +38,8 @@ export default function Layout({children}) {
           onToggleCollapse={() => setCollapsed((v) => !v)}
           onOpenMobile={() => setMobileOpen(true)}
           pageTitle={pageTitle}
-          onShowHelp={() => setHelpOpen(true)} // ← tombol "?" di header
+          onShowHelp={() => setHelpOpen(true)}
+          onShowProfile={onShowProfile}
         />
 
         <main className="flex-1 overflow-y-auto bg-white dark:bg-slate-950">

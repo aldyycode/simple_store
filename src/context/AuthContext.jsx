@@ -8,17 +8,13 @@ export function AuthProvider({children}) {
   const [admin, setAdmin] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  /* Restore session saat mount */
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed?.id && parsed?.username) {
-          setAdmin(parsed);
-        } else {
-          localStorage.removeItem(STORAGE_KEY);
-        }
+        if (parsed?.id && parsed?.username) setAdmin(parsed);
+        else localStorage.removeItem(STORAGE_KEY);
       }
     } catch (_) {
       localStorage.removeItem(STORAGE_KEY);
@@ -26,45 +22,31 @@ export function AuthProvider({children}) {
     setLoading(false);
   }, []);
 
-  /* Login: cek username ATAU email */
   const login = async (identifier, password) => {
     const cleanId = identifier.trim().toLowerCase();
-
     if (!cleanId || !password) {
       return {ok: false, error: "Username/email dan password wajib diisi."};
     }
 
-    // Cari berdasarkan username dulu
     let {data, error} = await supabase
       .from("admin")
-      .select("id, username, email, password")
+      .select("id, username, email, password, photo")
       .eq("username", cleanId)
       .maybeSingle();
 
-    if (error) {
-      console.error("[AUTH] username query error:", error);
-      return {ok: false, error: error.message};
-    }
+    if (error) return {ok: false, error: error.message};
 
-    // Kalau tidak ketemu, cari berdasarkan email
     if (!data) {
       const emailRes = await supabase
         .from("admin")
-        .select("id, username, email, password")
+        .select("id, username, email, password, photo")
         .eq("email", cleanId)
         .maybeSingle();
-
-      if (emailRes.error) {
-        console.error("[AUTH] email query error:", emailRes.error);
-        return {ok: false, error: emailRes.error.message};
-      }
+      if (emailRes.error) return {ok: false, error: emailRes.error.message};
       data = emailRes.data;
     }
 
-    if (!data) {
-      return {ok: false, error: "Akun tidak ditemukan."};
-    }
-
+    if (!data) return {ok: false, error: "Akun tidak ditemukan."};
     if (String(data.password) !== String(password)) {
       return {ok: false, error: "Password salah."};
     }
@@ -73,6 +55,7 @@ export function AuthProvider({children}) {
       id: data.id,
       username: data.username,
       email: data.email,
+      photo: data.photo || "",
       loginAt: new Date().toISOString(),
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
@@ -85,8 +68,29 @@ export function AuthProvider({children}) {
     setAdmin(null);
   };
 
+  /** Refresh data admin dari DB (mis. setelah ganti foto) */
+  const refreshAdmin = async () => {
+    if (!admin?.id) return;
+    const {data, error} = await supabase
+      .from("admin")
+      .select("id, username, email, photo")
+      .eq("id", admin.id)
+      .maybeSingle();
+
+    if (!error && data) {
+      const updated = {
+        ...admin,
+        username: data.username,
+        email: data.email,
+        photo: data.photo || "",
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      setAdmin(updated);
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{admin, loading, login, logout}}>
+    <AuthContext.Provider value={{admin, loading, login, logout, refreshAdmin}}>
       {children}
     </AuthContext.Provider>
   );

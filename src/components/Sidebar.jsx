@@ -10,6 +10,7 @@ import Swal from "sweetalert2";
 import {getShortcutLabel} from "../config/shortcuts";
 import {useAuth} from "../context/AuthContext";
 import MenuTooltip from "./MenuTooltip";
+import AdminAvatar from "./AdminAvatar";
 
 const MENU = [
   {label: "Dashboard", icon: HomeIcon},
@@ -138,7 +139,7 @@ export default function Sidebar({
             ${collapsed ? "md:justify-center" : ""}`}
         >
           <div className="h-9 w-9 shrink-0 rounded-full bg-ink/10 flex items-center justify-center text-xs font-semibold text-ink dark:bg-slate-700 dark:text-slate-200">
-            {(admin?.username || "A").slice(0, 2).toUpperCase()}
+            <AdminAvatar admin={admin} size="md" />
           </div>
           <div className={`min-w-0 flex-1 ${collapsed ? "md:hidden" : ""}`}>
             <p className="truncate text-sm font-medium text-ink dark:text-white">

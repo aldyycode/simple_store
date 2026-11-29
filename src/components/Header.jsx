@@ -10,6 +10,7 @@ import {
 } from "@heroicons/react/24/outline";
 import {useTheme} from "../context/ThemeContext";
 import {useAuth} from "../context/AuthContext";
+import AdminAvatar from "./AdminAvatar";
 
 export default function Header({
   collapsed,
@@ -17,6 +18,7 @@ export default function Header({
   onOpenMobile,
   pageTitle,
   onShowHelp,
+  onShowProfile,
 }) {
   const [openNotif, setOpenNotif] = useState(false);
   const [openProfile, setOpenProfile] = useState(false);
@@ -147,41 +149,39 @@ export default function Header({
               setOpenNotif(false);
             }}
             className="flex items-center gap-2 rounded-full pl-1 pr-2 py-1 hover:bg-line
-              dark:hover:bg-slate-800"
+      dark:hover:bg-slate-800"
             aria-label="Menu profil"
           >
-            <div
-              className="h-8 w-8 rounded-full bg-ink text-white text-xs font-semibold flex items-center justify-center
-              dark:bg-white dark:text-ink"
-            >
-              {(admin?.username || "A").slice(0, 2).toUpperCase()}
-            </div>
+            <AdminAvatar admin={admin} size="sm" />
             <ChevronDownIcon className="h-4 w-4 text-muted dark:text-slate-400" />
           </button>
 
           <div
-            className={`absolute right-0 mt-2 w-48 origin-top-right rounded-xl border border-line
-              bg-white shadow-lg transition-all duration-150
-              dark:bg-slate-900 dark:border-slate-800
-              ${
-                openProfile
-                  ? "opacity-100 scale-100 pointer-events-auto"
-                  : "opacity-0 scale-95 pointer-events-none"
-              }`}
+            className={`absolute right-0 mt-2 w-52 origin-top-right rounded-xl border border-line
+      bg-white shadow-lg transition-all duration-150
+      dark:bg-slate-900 dark:border-slate-800
+      ${openProfile ? "opacity-100 scale-100 pointer-events-auto" : "opacity-0 scale-95 pointer-events-none"}`}
           >
-            <div className="px-4 py-3 border-b border-line dark:border-slate-800">
-              <p className="text-sm font-medium text-ink dark:text-white">
-                {admin?.username || "Admin"}
-              </p>
-              <p className="text-xs text-muted truncate dark:text-slate-400">
-                {admin?.email || "-"}
-              </p>
+            <div className="flex items-center gap-2 px-4 py-3 border-b border-line dark:border-slate-800">
+              <AdminAvatar admin={admin} size="md" />
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-ink dark:text-white truncate">
+                  {admin?.username || "Admin"}
+                </p>
+                <p className="text-xs text-muted truncate dark:text-slate-400">
+                  {admin?.email || "-"}
+                </p>
+              </div>
             </div>
             <ul className="py-1 text-sm text-muted dark:text-slate-400">
               <li>
                 <button
+                  onClick={() => {
+                    setOpenProfile(false);
+                    onShowProfile?.();
+                  }}
                   className="w-full px-4 py-2 text-left hover:bg-surface hover:text-ink
-                  dark:hover:bg-slate-800 dark:hover:text-white"
+            dark:hover:bg-slate-800 dark:hover:text-white"
                 >
                   Profile
                 </button>
@@ -189,7 +189,7 @@ export default function Header({
               <li>
                 <button
                   className="w-full px-4 py-2 text-left hover:bg-surface hover:text-ink
-                  dark:hover:bg-slate-800 dark:hover:text-white"
+          dark:hover:bg-slate-800 dark:hover:text-white"
                 >
                   Settings
                 </button>
@@ -198,7 +198,7 @@ export default function Header({
                 <button
                   onClick={logout}
                   className="w-full px-4 py-2 text-left text-rose-600 hover:bg-rose-50
-                    dark:text-rose-400 dark:hover:bg-rose-500/10"
+            dark:text-rose-400 dark:hover:bg-rose-500/10"
                 >
                   Logout
                 </button>

@@ -8,18 +8,25 @@ import ProductEdit from "./pages/ProductEdit";
 import Users from "./pages/Users";
 import UserForm from "./pages/UserForm";
 import UserEdit from "./pages/UserEdit";
+import Profile from "./pages/Profile";
 
 export default function App() {
   const [productView, setProductView] = useState({name: "list", id: null});
   const [userView, setUserView] = useState({name: "list", id: null});
+  const [showProfile, setShowProfile] = useState(false);
 
   const resetProduct = () => setProductView({name: "list", id: null});
   const resetUser = () => setUserView({name: "list", id: null});
+  const closeProfile = () => setShowProfile(false);
 
   return (
     <ProtectedRoute>
-      <Layout>
+      <Layout onShowProfile={() => setShowProfile(true)}>
         {(pageTitle, navigate) => {
+          if (showProfile) {
+            return <Profile onBack={closeProfile} />;
+          }
+
           if (pageTitle === "Product") {
             if (productView.name === "add")
               return <ProductForm onBack={resetProduct} />;
@@ -54,6 +61,7 @@ export default function App() {
                 navigate(target);
                 resetProduct();
                 resetUser();
+                setShowProfile(false);
               }}
             />
           );
