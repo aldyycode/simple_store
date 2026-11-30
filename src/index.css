@@ -110,6 +110,10 @@ body {
 .bg-accent-soft {
   background-color: var(--accent-soft);
 }
+/* Panah tooltip yang mengikuti accent */
+.tooltip-arrow {
+  border-right-color: var(--accent);
+}
 
 /* Varian hover dengan opacity */
 .bg-accent\/90 {

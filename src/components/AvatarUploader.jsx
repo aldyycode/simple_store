@@ -4,9 +4,11 @@ import {
   PhotoIcon,
   XMarkIcon,
   ExclamationTriangleIcon,
+  ArrowPathIcon,
 } from "@heroicons/react/24/outline";
+import {compressImage, formatFileSize} from "../utils/imageCompress";
 
-const MAX_SIZE_MB = 2;
+const MAX_SIZE_MB = 5;
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
 
 export default function AvatarUploader({value, onChange, uploading = false}) {
@@ -14,6 +16,8 @@ export default function AvatarUploader({value, onChange, uploading = false}) {
   const [dragOver, setDragOver] = useState(false);
   const [preview, setPreview] = useState(value || null);
   const [error, setError] = useState("");
+  const [compressing, setCompressing] = useState(false);
+  const [info, setInfo] = useState(null); // { before, after }
 
   useEffect(() => {
     setPreview(value || null);
@@ -28,16 +32,40 @@ export default function AvatarUploader({value, onChange, uploading = false}) {
   };
 
   const handleFile = useCallback(
-    (file) => {
+    async (file) => {
       setError("");
+      setInfo(null);
       if (!file) return;
+
       const err = validate(file);
       if (err) {
         setError(err);
         return;
       }
-      setPreview(URL.createObjectURL(file));
-      onChange?.(file);
+
+      // Kompres dulu
+      setCompressing(true);
+      try {
+        const compressed = await compressImage(file, {
+          maxSizeMB: 0.3, // avatar cukup 300KB
+          maxWidthOrHeight: 800, // avatar cukup 800px
+        });
+
+        setInfo({
+          before: file.size,
+          after: compressed.size,
+          saved: file.size - compressed.size,
+        });
+
+        setPreview(URL.createObjectURL(compressed));
+        onChange?.(compressed);
+      } catch (_) {
+        // fallback: pakai file asli
+        setPreview(URL.createObjectURL(file));
+        onChange?.(file);
+      } finally {
+        setCompressing(false);
+      }
     },
     [onChange],
   );
@@ -56,13 +84,15 @@ export default function AvatarUploader({value, onChange, uploading = false}) {
   const removePhoto = () => {
     setPreview(null);
     setError("");
+    setInfo(null);
     onChange?.(null);
     if (inputRef.current) inputRef.current.value = "";
   };
 
+  const busy = uploading || compressing;
+
   return (
     <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start">
-      {/* Avatar bulat */}
       <div className="relative shrink-0">
         <div
           onDragOver={(e) => {
@@ -71,13 +101,14 @@ export default function AvatarUploader({value, onChange, uploading = false}) {
           }}
           onDragLeave={() => setDragOver(false)}
           onDrop={onDrop}
-          onClick={() => inputRef.current?.click()}
+          onClick={() => !busy && inputRef.current?.click()}
           className={`group relative h-24 w-24 cursor-pointer overflow-hidden rounded-full
             border-2 transition-all duration-200
+            ${busy ? "opacity-70 cursor-wait" : ""}
             ${
               dragOver
-                ? "border-ink bg-ink/5 scale-105 dark:border-white dark:bg-white/5"
-                : "border-dashed border-line bg-surface/40 hover:border-ink/40 dark:border-slate-700 dark:bg-slate-900/40 dark:hover:border-slate-500"
+                ? "border-accent bg-accent-soft scale-105"
+                : "border-dashed border-line bg-surface/40 hover:border-accent/60 dark:border-slate-700 dark:bg-slate-900/40"
             }`}
         >
           {preview ? (
@@ -92,15 +123,25 @@ export default function AvatarUploader({value, onChange, uploading = false}) {
                 bg-black/0 text-white opacity-0 transition
                 group-hover:bg-black/40 group-hover:opacity-100"
               >
-                <PhotoIcon className="h-5 w-5" />
+                {compressing ? (
+                  <ArrowPathIcon className="h-5 w-5 animate-spin" />
+                ) : (
+                  <PhotoIcon className="h-5 w-5" />
+                )}
               </span>
             </>
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center text-muted dark:text-slate-400">
-              <CloudArrowUpIcon
-                className={`h-6 w-6 ${dragOver ? "animate-bounce" : ""}`}
-              />
-              <span className="mt-1 text-[10px] font-medium">Upload</span>
+              {compressing ? (
+                <ArrowPathIcon className="h-6 w-6 animate-spin" />
+              ) : (
+                <CloudArrowUpIcon
+                  className={`h-6 w-6 ${dragOver ? "animate-bounce" : ""}`}
+                />
+              )}
+              <span className="mt-1 text-[10px] font-medium">
+                {compressing ? "Kompres…" : "Upload"}
+              </span>
             </div>
           )}
 
@@ -113,8 +154,7 @@ export default function AvatarUploader({value, onChange, uploading = false}) {
           />
         </div>
 
-        {/* Tombol hapus */}
-        {preview && !uploading && (
+        {preview && !busy && (
           <button
             type="button"
             onClick={removePhoto}
@@ -127,46 +167,49 @@ export default function AvatarUploader({value, onChange, uploading = false}) {
         )}
       </div>
 
-      {/* Info & aksi */}
       <div className="min-w-0 flex-1 text-center sm:text-left">
         <p className="text-sm font-medium text-ink dark:text-white">
           Foto Profil
         </p>
         <p className="mt-0.5 text-xs text-muted dark:text-slate-400">
-          Klik atau tarik file ke area bulat. JPG/PNG/WEBP, maks {MAX_SIZE_MB}{" "}
-          MB.
+          Klik atau tarik file. JPG/PNG/WEBP, maks {MAX_SIZE_MB} MB.
         </p>
+
+        {/* Info kompresi */}
+        {info && (
+          <p
+            className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2 py-1 text-xs text-emerald-700
+            dark:bg-emerald-500/10 dark:text-emerald-400"
+          >
+            ✓ {formatFileSize(info.before)} → {formatFileSize(info.after)}{" "}
+            <span className="text-emerald-600/70 dark:text-emerald-400/70">
+              (−{Math.round((info.saved / info.before) * 100)}%)
+            </span>
+          </p>
+        )}
 
         <div className="mt-2 flex items-center justify-center gap-2 sm:justify-start">
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            disabled={uploading}
+            disabled={busy}
             className="rounded-md border border-line px-2.5 py-1 text-xs font-medium
               text-ink hover:bg-surface disabled:opacity-50
               dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
           >
-            {preview ? "Ganti Foto" : "Pilih Foto"}
+            {compressing ? "Kompres…" : preview ? "Ganti Foto" : "Pilih Foto"}
           </button>
-          {preview && (
+          {preview && !busy && (
             <button
               type="button"
               onClick={removePhoto}
-              disabled={uploading}
               className="rounded-md px-2.5 py-1 text-xs font-medium text-rose-600
-                hover:bg-rose-50 disabled:opacity-50
-                dark:text-rose-400 dark:hover:bg-rose-500/10"
+                hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
             >
               Hapus
             </button>
           )}
         </div>
-
-        {uploading && (
-          <p className="mt-2 text-xs text-muted dark:text-slate-400">
-            Mengunggah foto…
-          </p>
-        )}
 
         {error && (
           <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">

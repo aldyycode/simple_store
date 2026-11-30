@@ -1,5 +1,6 @@
 import {useState} from "react";
 import {useAuth} from "../context/AuthContext";
+import {useSettings} from "../context/SettingsContext";
 import {
   EyeIcon,
   EyeSlashIcon,
@@ -10,6 +11,7 @@ import {
 
 export default function Login() {
   const {login} = useAuth();
+  const {settings} = useSettings();
   const [form, setForm] = useState({identifier: "", password: ""});
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -27,9 +29,7 @@ export default function Login() {
     setSubmitting(true);
     try {
       const res = await login(form.identifier, form.password);
-      if (res && !res.ok) {
-        setError(res.error || "Login gagal.");
-      }
+      if (res && !res.ok) setError(res.error || "Login gagal.");
     } catch (err) {
       setError(err?.message || "Terjadi kesalahan.");
     } finally {
@@ -40,15 +40,12 @@ export default function Login() {
   return (
     <div className="flex min-h-screen bg-white dark:bg-slate-950">
       {/* KIRI — Branding (desktop) */}
-      <div
-        className="relative hidden w-1/2 overflow-hidden bg-ink lg:flex lg:flex-col lg:justify-between
-        dark:bg-slate-900 p-10 text-white"
-      >
-        <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/5 blur-3xl" />
-        <div className="absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-white/5 blur-3xl" />
+      <div className="relative hidden w-1/2 overflow-hidden bg-accent lg:flex lg:flex-col lg:justify-between p-10">
+        <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
+        <div className="absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
 
         <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-ink text-sm font-bold">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-sm font-bold">
             A
           </div>
           <span className="text-sm font-semibold tracking-wide">
@@ -62,13 +59,13 @@ export default function Login() {
             <br />
             dengan mudah.
           </h1>
-          <p className="mt-3 max-w-sm text-sm text-white/70">
+          <p className="mt-3 max-w-sm text-sm opacity-80">
             Dashboard admin untuk mengelola produk, user, dan data operasional
             lainnya dalam satu tempat.
           </p>
         </div>
 
-        <p className="relative z-10 text-xs text-white/40">
+        <p className="relative z-10 text-xs opacity-50">
           © {new Date().getFullYear()} Admin Panel. All rights reserved.
         </p>
       </div>
@@ -77,7 +74,7 @@ export default function Login() {
       <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
         <div className="w-full max-w-sm">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-white text-sm font-semibold dark:bg-accent dark:text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-sm font-semibold">
               A
             </div>
             <span className="text-sm font-semibold text-ink dark:text-white">
@@ -95,7 +92,6 @@ export default function Login() {
           </div>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-4">
-            {/* Identifier */}
             <div>
               <label className="mb-1 block text-sm font-medium text-ink dark:text-white">
                 Username atau Email
@@ -112,14 +108,12 @@ export default function Login() {
                   placeholder="admin"
                   className="w-full rounded-lg border border-line bg-white pl-9 pr-3 py-2.5 text-sm
                     text-ink placeholder:text-muted
-                    focus:outline-none focus:ring-2 focus:ring-ink/20 focus:border-ink/30
-                    dark:bg-slate-900 dark:border-slate-800 dark:text-white dark:placeholder:text-slate-500
-                    dark:focus:ring-white/10 dark:focus:border-slate-600"
+                    focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent
+                    dark:bg-slate-900 dark:border-slate-800 dark:text-white dark:placeholder:text-slate-500"
                 />
               </div>
             </div>
 
-            {/* Password */}
             <div>
               <label className="mb-1 block text-sm font-medium text-ink dark:text-white">
                 Password
@@ -134,9 +128,8 @@ export default function Login() {
                   placeholder="••••••••"
                   className="w-full rounded-lg border border-line bg-white pl-9 pr-10 py-2.5 text-sm
                     text-ink placeholder:text-muted
-                    focus:outline-none focus:ring-2 focus:ring-ink/20 focus:border-ink/30
-                    dark:bg-slate-900 dark:border-slate-800 dark:text-white dark:placeholder:text-slate-500
-                    dark:focus:ring-white/10 dark:focus:border-slate-600"
+                    focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent
+                    dark:bg-slate-900 dark:border-slate-800 dark:text-white dark:placeholder:text-slate-500"
                 />
                 <button
                   type="button"
@@ -156,7 +149,6 @@ export default function Login() {
               </div>
             </div>
 
-            {/* Error */}
             {error && (
               <div
                 className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-600
@@ -166,14 +158,12 @@ export default function Login() {
               </div>
             )}
 
-            {/* Submit */}
             <button
               type="submit"
               disabled={submitting}
               className="group inline-flex w-full items-center justify-center gap-2 rounded-lg
-                bg-accent px-4 py-2.5 text-sm font-medium text-white
-                hover:bg-accent/90 disabled:opacity-60 disabled:cursor-not-allowed transition
-                dark:bg-accent dark:text-white dark:hover:brightness-90"
+                bg-accent px-4 py-2.5 text-sm font-medium
+                disabled:opacity-60 disabled:cursor-not-allowed transition"
             >
               {submitting ? "Memproses…" : "Masuk"}
               {!submitting && (
