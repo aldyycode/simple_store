@@ -1,4 +1,4 @@
-import {useState, useEffect, useMemo} from "react";
+import {useState, useEffect, useMemo, useCallback} from "react";
 import supabase from "../config/supabaseClient";
 import {
   PlusIcon,
@@ -13,25 +13,24 @@ import Swal from "sweetalert2";
 import ProductFilter from "../components/ProductFilter";
 import ProductDetailDrawer from "../components/ProductDetailDrawer";
 import {useSettings} from "../context/SettingsContext";
+import {playNotificationSound} from "../utils/notifySound";
 
 const DEFAULT_FILTERS = {
-  stock: "all", // all | out | low | available
+  stock: "all",
   minPrice: "",
   maxPrice: "",
-  sort: "default", // default | price-asc | price-desc
+  sort: "default",
 };
 
 export default function Product({onAdd, onEdit}) {
+  const {settings} = useSettings();
+  const PAGE_SIZE = settings.itemsPerPage;
+
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
-  const {settings} = useSettings();
-
-  const PAGE_SIZE = settings.itemsPerPage;
-
-  // Detail drawer state
   const [detailOpen, setDetailOpen] = useState(false);
   const [selected, setSelected] = useState(null);
 
@@ -43,8 +42,7 @@ export default function Product({onAdd, onEdit}) {
     customClass: {popup: "rounded-2xl"},
   };
 
-  /* ----------------------------- FETCH ----------------------------- */
-  const fetchProducts = async () => {
+  const fetchProducts = useCallback(async () => {
     setLoading(true);
     const {data, error} = await supabase
       .from("products")
@@ -63,13 +61,12 @@ export default function Product({onAdd, onEdit}) {
       setProducts(data || []);
     }
     setLoading(false);
-  };
+  }, []);
 
   useEffect(() => {
     fetchProducts();
-  }, []);
+  }, [fetchProducts]);
 
-  /* ----------------------------- HELPERS ----------------------------- */
   const formatRupiah = (n) =>
     new Intl.NumberFormat("id-ID", {
       style: "currency",
@@ -86,17 +83,12 @@ export default function Product({onAdd, onEdit}) {
     return "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400";
   };
 
-  /* ------------------------ FILTER + SORT (multi) ------------------------ */
   const filtered = useMemo(() => {
     let result = [...products];
-
-    // 1) Search
     if (search.trim()) {
       const q = search.toLowerCase();
       result = result.filter((p) => (p.name || "").toLowerCase().includes(q));
     }
-
-    // 2) Stock
     if (filters.stock !== "all") {
       result = result.filter((p) => {
         const s = Number(p.stock) || 0;
@@ -106,35 +98,26 @@ export default function Product({onAdd, onEdit}) {
         return true;
       });
     }
-
-    // 3) Rentang harga
     const min = filters.minPrice !== "" ? Number(filters.minPrice) : null;
     const max = filters.maxPrice !== "" ? Number(filters.maxPrice) : null;
     if (min !== null) result = result.filter((p) => Number(p.price) >= min);
     if (max !== null) result = result.filter((p) => Number(p.price) <= max);
-
-    // 4) Urutkan
-    if (filters.sort === "price-asc") {
+    if (filters.sort === "price-asc")
       result.sort((a, b) => Number(a.price) - Number(b.price));
-    } else if (filters.sort === "price-desc") {
+    else if (filters.sort === "price-desc")
       result.sort((a, b) => Number(b.price) - Number(a.price));
-    }
-
     return result;
   }, [products, search, filters]);
 
-  /* --------------------------- PAGINATION --------------------------- */
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const startIdx = (safePage - 1) * PAGE_SIZE;
   const paginated = filtered.slice(startIdx, startIdx + PAGE_SIZE);
 
-  // Reset halaman saat search / filter berubah
   useEffect(() => {
     setPage(1);
   }, [search, filters]);
 
-  /* ----------------------------- ACTIONS ----------------------------- */
   const handleAdd = () => {
     if (onAdd) onAdd();
     else
@@ -153,7 +136,6 @@ export default function Product({onAdd, onEdit}) {
 
   const closeDetail = () => {
     setDetailOpen(false);
-    // beri jeda agar animasi keluar selesai sebelum clear
     setTimeout(() => setSelected(null), 300);
   };
 
@@ -184,12 +166,10 @@ export default function Product({onAdd, onEdit}) {
       ...swalTheme,
     });
     if (!res.isConfirmed) return;
-
     const {error} = await supabase
       .from("products")
       .delete()
       .eq("id", product.id);
-
     if (error) {
       Swal.fire({
         icon: "error",
@@ -199,8 +179,8 @@ export default function Product({onAdd, onEdit}) {
       });
       return;
     }
-
     setProducts((prev) => prev.filter((p) => p.id !== product.id));
+    if (settings.soundNotifications) playNotificationSound();
     Swal.fire({
       icon: "success",
       title: "Terhapus",
@@ -224,10 +204,8 @@ export default function Product({onAdd, onEdit}) {
     });
   };
 
-  /* ------------------------------ RENDER ------------------------------ */
   return (
     <section className="space-y-6">
-      {/* HEADER */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-xl font-semibold text-ink dark:text-white">
@@ -237,20 +215,15 @@ export default function Product({onAdd, onEdit}) {
             Kelola data produk: {filtered.length} item
           </p>
         </div>
-
         <button
           onClick={handleAdd}
-          className="inline-flex items-center justify-center gap-2 rounded-lg
-            bg-accent px-4 py-2.5 text-sm font-medium text-white
-            hover:bg-accent/90 transition
-            dark:bg-accent dark:text-white dark:hover:brightness-90"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium transition"
         >
           <PlusIcon className="h-4 w-4" />
           Tambah Produk
         </button>
       </div>
 
-      {/* TOOLBAR: Search + Filter */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:max-w-xs">
           <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted dark:text-slate-400" />
@@ -260,17 +233,13 @@ export default function Product({onAdd, onEdit}) {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari produk..."
             className="w-full rounded-lg border border-line bg-white pl-9 pr-3 py-2 text-sm
-              text-ink placeholder:text-muted
-              focus:outline-none focus:ring-2 focus:ring-ink/20 focus:border-ink/30
-              dark:bg-slate-900 dark:border-slate-800 dark:text-white dark:placeholder:text-slate-500
-              dark:focus:ring-white/10 dark:focus:border-slate-600"
+              text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent
+              dark:bg-slate-900 dark:border-slate-800 dark:text-white dark:placeholder:text-slate-500"
           />
         </div>
-
         <ProductFilter filters={filters} onChange={setFilters} />
       </div>
 
-      {/* TABEL */}
       <div className="overflow-hidden rounded-2xl border border-line bg-white dark:bg-slate-900 dark:border-slate-800">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -301,7 +270,6 @@ export default function Product({onAdd, onEdit}) {
                   </td>
                 </tr>
               )}
-
               {!loading && paginated.length === 0 && (
                 <tr>
                   <td
@@ -312,7 +280,6 @@ export default function Product({onAdd, onEdit}) {
                   </td>
                 </tr>
               )}
-
               {!loading &&
                 paginated.map((p) => (
                   <tr
@@ -325,9 +292,7 @@ export default function Product({onAdd, onEdit}) {
                           type="button"
                           onClick={() => handleZoom(p)}
                           title="Lihat gambar"
-                          className="group relative h-12 w-12 shrink-0 overflow-hidden rounded-lg
-                            border border-line dark:border-slate-800
-                            focus:outline-none focus:ring-2 focus:ring-ink/20"
+                          className="group relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-line dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-accent"
                         >
                           <img
                             src={p.image || p.image_url}
@@ -335,27 +300,23 @@ export default function Product({onAdd, onEdit}) {
                             className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-110"
                             loading="lazy"
                           />
-                          <span
-                            className="absolute inset-0 flex items-center justify-center
-                            bg-black/0 text-white opacity-0 transition
-                            group-hover:bg-black/40 group-hover:opacity-100"
-                          >
+                          <span className="absolute inset-0 flex items-center justify-center bg-black/0 text-white opacity-0 transition group-hover:bg-black/40 group-hover:opacity-100">
                             <EyeIcon className="h-4 w-4" />
                           </span>
                         </button>
-
                         <div className="min-w-0">
                           <p className="font-medium text-ink dark:text-white truncate">
                             {p.name}
                           </p>
+                          <p className="text-xs text-muted dark:text-slate-400">
+                            ID: #{p.id}
+                          </p>
                         </div>
                       </div>
                     </td>
-
                     <td className="px-4 py-3 text-ink dark:text-white whitespace-nowrap">
                       {formatRupiah(p.price)}
                     </td>
-
                     <td className="px-4 py-3">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${stockBadge(p.stock)}`}
@@ -363,30 +324,26 @@ export default function Product({onAdd, onEdit}) {
                         {Number(p.stock) === 0 ? "Habis" : `${p.stock} pcs`}
                       </span>
                     </td>
-
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1">
                         <button
                           onClick={() => handleDetail(p)}
                           title="Detail"
-                          className="rounded-md p-2 text-muted hover:bg-surface hover:text-ink transition
-                            dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                          className="rounded-md p-2 text-muted hover:bg-surface hover:text-ink transition dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
                         >
                           <EyeIcon className="h-4 w-4" />
                         </button>
                         <button
                           onClick={() => handleEdit(p)}
                           title="Edit"
-                          className="rounded-md p-2 text-muted hover:bg-sky-50 hover:text-sky-600 transition
-                            dark:text-slate-400 dark:hover:bg-sky-500/10 dark:hover:text-sky-400"
+                          className="rounded-md p-2 text-muted hover:bg-sky-50 hover:text-sky-600 transition dark:text-slate-400 dark:hover:bg-sky-500/10 dark:hover:text-sky-400"
                         >
                           <PencilSquareIcon className="h-4 w-4" />
                         </button>
                         <button
                           onClick={() => handleDelete(p)}
                           title="Delete"
-                          className="rounded-md p-2 text-muted hover:bg-rose-50 hover:text-rose-600 transition
-                            dark:text-slate-400 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
+                          className="rounded-md p-2 text-muted hover:bg-rose-50 hover:text-rose-600 transition dark:text-slate-400 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
                         >
                           <TrashIcon className="h-4 w-4" />
                         </button>
@@ -398,12 +355,7 @@ export default function Product({onAdd, onEdit}) {
           </table>
         </div>
 
-        {/* PAGINATION */}
-        <div
-          className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between
-          border-t border-line px-4 py-3 text-xs text-muted
-          dark:border-slate-800 dark:text-slate-400"
-        >
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-t border-line px-4 py-3 text-xs text-muted dark:border-slate-800 dark:text-slate-400">
           <span>
             Menampilkan{" "}
             <b className="text-ink dark:text-white">
@@ -413,19 +365,15 @@ export default function Product({onAdd, onEdit}) {
             dari <b className="text-ink dark:text-white">{filtered.length}</b>{" "}
             produk
           </span>
-
           <div className="flex items-center gap-1">
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={safePage === 1 || loading}
-              className="inline-flex items-center gap-1 rounded-md border border-line px-2.5 py-1
-                hover:bg-surface disabled:opacity-40 disabled:cursor-not-allowed
-                dark:border-slate-800 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1 rounded-md border border-line px-2.5 py-1 hover:bg-surface disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-800 dark:hover:bg-slate-800"
             >
               <ChevronLeftIcon className="h-3.5 w-3.5" />
               Prev
             </button>
-
             {Array.from({length: totalPages}).map((_, i) => {
               const n = i + 1;
               const visible =
@@ -452,24 +400,20 @@ export default function Product({onAdd, onEdit}) {
                 <button
                   key={n}
                   onClick={() => setPage(n)}
-                  className={`rounded-md border px-2.5 py-1 transition
-                    ${
-                      n === safePage
-                        ? "border-line bg-surface text-ink dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                        : "border-line hover:bg-surface dark:border-slate-800 dark:hover:bg-slate-800"
-                    }`}
+                  className={`rounded-md border px-2.5 py-1 transition ${
+                    n === safePage
+                      ? "border-accent bg-surface text-ink dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                      : "border-line hover:bg-surface dark:border-slate-800 dark:hover:bg-slate-800"
+                  }`}
                 >
                   {n}
                 </button>
               );
             })}
-
             <button
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={safePage === totalPages || loading}
-              className="inline-flex items-center gap-1 rounded-md border border-line px-2.5 py-1
-                hover:bg-surface disabled:opacity-40 disabled:cursor-not-allowed
-                dark:border-slate-800 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1 rounded-md border border-line px-2.5 py-1 hover:bg-surface disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-800 dark:hover:bg-slate-800"
             >
               Next
               <ChevronRightIcon className="h-3.5 w-3.5" />
@@ -478,7 +422,6 @@ export default function Product({onAdd, onEdit}) {
         </div>
       </div>
 
-      {/* Drawer di akhir, sebelum </section> */}
       <ProductDetailDrawer
         open={detailOpen}
         product={selected}

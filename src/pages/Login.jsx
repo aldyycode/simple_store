@@ -1,6 +1,5 @@
 import {useState} from "react";
 import {useAuth} from "../context/AuthContext";
-import {useSettings} from "../context/SettingsContext";
 import {
   EyeIcon,
   EyeSlashIcon,
@@ -11,7 +10,6 @@ import {
 
 export default function Login() {
   const {login} = useAuth();
-  const {settings} = useSettings();
   const [form, setForm] = useState({identifier: "", password: ""});
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
