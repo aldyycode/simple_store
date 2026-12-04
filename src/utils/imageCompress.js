@@ -12,26 +12,24 @@ export async function compressImage(file, opts = {}) {
   // Hanya kompres file gambar
   if (!file.type.startsWith("image/")) return file;
 
-  // Skip jika sudah kecil (< 200KB) — tidak perlu kompres
+  // Skip jika sudah kecil (< 200KB)
   const SKIP_THRESHOLD = 200 * 1024;
   if (file.size <= SKIP_THRESHOLD) return file;
 
   const options = {
-    maxSizeMB: 0.5, // target maksimal 500KB
-    maxWidthOrHeight: 1600, // resize sisi terpanjang ke 1600px
-    useWebWorker: true, // pakai worker agar UI tidak freeze
-    fileType: file.type, // pertahankan format asli
-    initialQuality: 0.8, // kualitas awal 80%
+    maxSizeMB: 0.5,
+    maxWidthOrHeight: 1600,
+    useWebWorker: true,
+    fileType: file.type,
+    initialQuality: 0.8,
     ...opts,
   };
 
   try {
     const compressed = await imageCompression(file, options);
 
-    // Jika hasil kompresi lebih besar dari asli, kembalikan asli
     if (compressed.size >= file.size) return file;
 
-    // Kembalikan sebagai File (bukan Blob) agar nama file tetap
     return new File([compressed], file.name, {
       type: compressed.type,
       lastModified: Date.now(),

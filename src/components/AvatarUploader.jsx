@@ -17,7 +17,7 @@ export default function AvatarUploader({value, onChange, uploading = false}) {
   const [preview, setPreview] = useState(value || null);
   const [error, setError] = useState("");
   const [compressing, setCompressing] = useState(false);
-  const [info, setInfo] = useState(null); // { before, after }
+  const [info, setInfo] = useState(null);
 
   useEffect(() => {
     setPreview(value || null);
@@ -43,12 +43,11 @@ export default function AvatarUploader({value, onChange, uploading = false}) {
         return;
       }
 
-      // Kompres dulu
       setCompressing(true);
       try {
         const compressed = await compressImage(file, {
-          maxSizeMB: 0.3, // avatar cukup 300KB
-          maxWidthOrHeight: 800, // avatar cukup 800px
+          maxSizeMB: 0.3,
+          maxWidthOrHeight: 800,
         });
 
         setInfo({
@@ -60,7 +59,6 @@ export default function AvatarUploader({value, onChange, uploading = false}) {
         setPreview(URL.createObjectURL(compressed));
         onChange?.(compressed);
       } catch (_) {
-        // fallback: pakai file asli
         setPreview(URL.createObjectURL(file));
         onChange?.(file);
       } finally {
@@ -118,11 +116,7 @@ export default function AvatarUploader({value, onChange, uploading = false}) {
                 alt="Preview"
                 className="h-full w-full object-cover"
               />
-              <span
-                className="absolute inset-0 flex items-center justify-center
-                bg-black/0 text-white opacity-0 transition
-                group-hover:bg-black/40 group-hover:opacity-100"
-              >
+              <span className="absolute inset-0 flex items-center justify-center bg-black/0 text-white opacity-0 transition group-hover:bg-black/40 group-hover:opacity-100">
                 {compressing ? (
                   <ArrowPathIcon className="h-5 w-5 animate-spin" />
                 ) : (
@@ -158,8 +152,7 @@ export default function AvatarUploader({value, onChange, uploading = false}) {
           <button
             type="button"
             onClick={removePhoto}
-            className="absolute -right-1 -top-1 rounded-full bg-rose-500 p-1 text-white
-              shadow hover:bg-rose-600 transition"
+            className="absolute -right-1 -top-1 rounded-full bg-rose-500 p-1 text-white shadow hover:bg-rose-600 transition"
             title="Hapus foto"
           >
             <XMarkIcon className="h-3 w-3" />
@@ -175,12 +168,8 @@ export default function AvatarUploader({value, onChange, uploading = false}) {
           Klik atau tarik file. JPG/PNG/WEBP, maks {MAX_SIZE_MB} MB.
         </p>
 
-        {/* Info kompresi */}
         {info && (
-          <p
-            className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2 py-1 text-xs text-emerald-700
-            dark:bg-emerald-500/10 dark:text-emerald-400"
-          >
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2 py-1 text-xs text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
             ✓ {formatFileSize(info.before)} → {formatFileSize(info.after)}{" "}
             <span className="text-emerald-600/70 dark:text-emerald-400/70">
               (−{Math.round((info.saved / info.before) * 100)}%)
@@ -193,9 +182,7 @@ export default function AvatarUploader({value, onChange, uploading = false}) {
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={busy}
-            className="rounded-md border border-line px-2.5 py-1 text-xs font-medium
-              text-ink hover:bg-surface disabled:opacity-50
-              dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
+            className="rounded-md border border-line px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface disabled:opacity-50 dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
           >
             {compressing ? "Kompres…" : preview ? "Ganti Foto" : "Pilih Foto"}
           </button>
@@ -203,8 +190,7 @@ export default function AvatarUploader({value, onChange, uploading = false}) {
             <button
               type="button"
               onClick={removePhoto}
-              className="rounded-md px-2.5 py-1 text-xs font-medium text-rose-600
-                hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
+              className="rounded-md px-2.5 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
             >
               Hapus
             </button>

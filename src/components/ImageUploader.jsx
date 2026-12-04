@@ -51,8 +51,8 @@ export default function ImageUploader({
       setCompressing(true);
       try {
         const compressed = await compressImage(file, {
-          maxSizeMB: 0.5, // produk 500KB
-          maxWidthOrHeight: 1600, // produk 1600px
+          maxSizeMB: 0.5,
+          maxWidthOrHeight: 1600,
         });
 
         setInfo({
@@ -113,8 +113,7 @@ export default function ImageUploader({
           onDragLeave={() => setDragOver(false)}
           onDrop={onDrop}
           onClick={() => !busy && inputRef.current?.click()}
-          className={`group relative flex cursor-pointer flex-col items-center justify-center gap-3
-            rounded-2xl border-2 border-dashed p-8 text-center transition-all
+          className={`group relative flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed p-8 text-center transition-all
             ${busy ? "opacity-70 cursor-wait" : ""}
             ${
               dragOver
@@ -123,8 +122,7 @@ export default function ImageUploader({
             }`}
         >
           <div
-            className={`flex h-14 w-14 items-center justify-center rounded-full
-              bg-accent-soft text-accent ${dragOver ? "animate-bounce" : ""}`}
+            className={`flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-accent ${dragOver ? "animate-bounce" : ""}`}
           >
             {compressing ? (
               <ArrowPathIcon className="h-7 w-7 animate-spin" />
@@ -159,10 +157,7 @@ export default function ImageUploader({
           />
         </div>
       ) : (
-        <div
-          className="relative overflow-hidden rounded-2xl border border-line
-          bg-white dark:bg-slate-900 dark:border-slate-800"
-        >
+        <div className="relative overflow-hidden rounded-2xl border border-line bg-white dark:bg-slate-900 dark:border-slate-800">
           <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface dark:bg-slate-800">
             <img
               src={preview}
@@ -172,8 +167,7 @@ export default function ImageUploader({
             <button
               type="button"
               onClick={removeImage}
-              className="absolute right-3 top-3 rounded-full bg-black/60 p-2 text-white
-                backdrop-blur transition hover:bg-black/80 hover:scale-110 active:scale-95"
+              className="absolute right-3 top-3 rounded-full bg-black/60 p-2 text-white backdrop-blur transition hover:bg-black/80 hover:scale-110 active:scale-95"
               title="Hapus gambar"
             >
               <XMarkIcon className="h-4 w-4" />
@@ -189,12 +183,8 @@ export default function ImageUploader({
             )}
           </div>
 
-          {/* Info kompresi */}
           {info && !compressing && (
-            <div
-              className="border-t border-line bg-emerald-50 px-4 py-2 text-xs text-emerald-700
-              dark:bg-emerald-500/10 dark:border-slate-800 dark:text-emerald-400"
-            >
+            <div className="border-t border-line bg-emerald-50 px-4 py-2 text-xs text-emerald-700 dark:bg-emerald-500/10 dark:border-slate-800 dark:text-emerald-400">
               ✓ Dikompres: {formatFileSize(info.before)} →{" "}
               {formatFileSize(info.after)}{" "}
               <span className="opacity-70">
@@ -211,8 +201,7 @@ export default function ImageUploader({
               <button
                 type="button"
                 onClick={() => inputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium
-                  text-accent hover:bg-surface dark:hover:bg-slate-800"
+                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-accent hover:bg-surface dark:hover:bg-slate-800"
               >
                 <PhotoIcon className="h-3.5 w-3.5" />
                 Ganti

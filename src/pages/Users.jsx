@@ -14,6 +14,16 @@ import UserDetailDrawer from "../components/UserDetailDrawer";
 import {useSettings} from "../context/SettingsContext";
 import {playNotificationSound} from "../utils/notifySound";
 
+// ✅ swalTheme dipindah ke luar komponen
+const getSwalTheme = () => {
+  const isDark = document.documentElement.classList.contains("dark");
+  return {
+    background: isDark ? "#0f172a" : "#ffffff",
+    color: isDark ? "#E5E7EB" : "#0F172A",
+    customClass: {popup: "rounded-2xl"},
+  };
+};
+
 export default function Users({onAdd, onEdit}) {
   const {settings} = useSettings();
   const PAGE_SIZE = settings.itemsPerPage;
@@ -25,13 +35,7 @@ export default function Users({onAdd, onEdit}) {
   const [detailOpen, setDetailOpen] = useState(false);
   const [selected, setSelected] = useState(null);
 
-  const isDark = () => document.documentElement.classList.contains("dark");
-  const swalTheme = {
-    background: isDark() ? "#0f172a" : "#ffffff",
-    color: isDark() ? "#E5E7EB" : "#0F172A",
-    customClass: {popup: "rounded-2xl"},
-  };
-
+  // ✅ useCallback tidak lagi bergantung pada swalTheme
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     const {data, error} = await supabase
@@ -43,7 +47,7 @@ export default function Users({onAdd, onEdit}) {
         icon: "error",
         title: "Gagal memuat data",
         text: error.message,
-        ...swalTheme,
+        ...getSwalTheme(),
       });
       setUsers([]);
     } else {
@@ -91,7 +95,7 @@ export default function Users({onAdd, onEdit}) {
         icon: "info",
         title: "Tambah User",
         text: "Navigasi ke halaman tambah user.",
-        ...swalTheme,
+        ...getSwalTheme(),
       });
   };
 
@@ -114,7 +118,7 @@ export default function Users({onAdd, onEdit}) {
         title: "Edit User",
         text: `Edit: ${user.name}`,
         confirmButtonColor: "#0F172A",
-        ...swalTheme,
+        ...getSwalTheme(),
       });
   };
 
@@ -128,8 +132,10 @@ export default function Users({onAdd, onEdit}) {
       confirmButtonText: "Ya, hapus",
       cancelButtonText: "Batal",
       confirmButtonColor: "#DC2626",
-      cancelButtonColor: isDark() ? "#334155" : "#E2E8F0",
-      ...swalTheme,
+      cancelButtonColor: document.documentElement.classList.contains("dark")
+        ? "#334155"
+        : "#E2E8F0",
+      ...getSwalTheme(),
     });
     if (!res.isConfirmed) return;
     const {error} = await supabase.from("users").delete().eq("id", user.id);
@@ -138,7 +144,7 @@ export default function Users({onAdd, onEdit}) {
         icon: "error",
         title: "Gagal menghapus",
         text: error.message,
-        ...swalTheme,
+        ...getSwalTheme(),
       });
       return;
     }
@@ -149,7 +155,7 @@ export default function Users({onAdd, onEdit}) {
       title: "Terhapus",
       timer: 1200,
       showConfirmButton: false,
-      ...swalTheme,
+      ...getSwalTheme(),
     });
   };
 
@@ -161,19 +167,16 @@ export default function Users({onAdd, onEdit}) {
       title: user.name,
       html: url
         ? ""
-        : `<div style="display:flex;flex-direction:column;align-items:center;padding:24px 0;">
-            <div style="width:120px;height:120px;border-radius:9999px;background:#0F172A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:600;">
-              ${getInitials(user.name)}
-            </div>
-            <p style="margin-top:12px;color:#64748B;font-size:13px;">Belum ada foto profil</p>
-          </div>`,
+        : `<div style="display:flex;flex-direction:column;align-items:center;padding:24px 0;"><div style="width:120px;height:120px;border-radius:9999px;background:#0F172A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:600;">${getInitials(
+            user.name,
+          )}</div><p style="margin-top:12px;color:#64748B;font-size:13px;">Belum ada foto profil</p></div>`,
       width: "min(92vw, 480px)",
       showConfirmButton: false,
       showCloseButton: true,
       padding: "1rem",
       backdrop: "rgba(0,0,0,.75)",
       customClass: {image: "rounded-full", popup: "rounded-2xl"},
-      ...swalTheme,
+      ...getSwalTheme(),
     });
   };
 
@@ -192,8 +195,7 @@ export default function Users({onAdd, onEdit}) {
           onClick={handleAdd}
           className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium transition"
         >
-          <PlusIcon className="h-4 w-4" />
-          Tambah User
+          <PlusIcon className="h-4 w-4" /> Tambah User
         </button>
       </div>
 
@@ -348,8 +350,7 @@ export default function Users({onAdd, onEdit}) {
               disabled={safePage === 1 || loading}
               className="inline-flex items-center gap-1 rounded-md border border-line px-2.5 py-1 hover:bg-surface disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-800 dark:hover:bg-slate-800"
             >
-              <ChevronLeftIcon className="h-3.5 w-3.5" />
-              Prev
+              <ChevronLeftIcon className="h-3.5 w-3.5" /> Prev
             </button>
             {Array.from({length: totalPages}).map((_, i) => {
               const n = i + 1;
@@ -392,8 +393,7 @@ export default function Users({onAdd, onEdit}) {
               disabled={safePage === totalPages || loading}
               className="inline-flex items-center gap-1 rounded-md border border-line px-2.5 py-1 hover:bg-surface disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-800 dark:hover:bg-slate-800"
             >
-              Next
-              <ChevronRightIcon className="h-3.5 w-3.5" />
+              Next <ChevronRightIcon className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>

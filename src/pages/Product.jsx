@@ -22,6 +22,16 @@ const DEFAULT_FILTERS = {
   sort: "default",
 };
 
+// ✅ swalTheme dipindah ke luar komponen
+const getSwalTheme = () => {
+  const isDark = document.documentElement.classList.contains("dark");
+  return {
+    background: isDark ? "#0f172a" : "#ffffff",
+    color: isDark ? "#E5E7EB" : "#0F172A",
+    customClass: {popup: "rounded-2xl"},
+  };
+};
+
 export default function Product({onAdd, onEdit}) {
   const {settings} = useSettings();
   const PAGE_SIZE = settings.itemsPerPage;
@@ -34,14 +44,7 @@ export default function Product({onAdd, onEdit}) {
   const [detailOpen, setDetailOpen] = useState(false);
   const [selected, setSelected] = useState(null);
 
-  const isDark = () => document.documentElement.classList.contains("dark");
-
-  const swalTheme = {
-    background: isDark() ? "#0f172a" : "#ffffff",
-    color: isDark() ? "#E5E7EB" : "#0F172A",
-    customClass: {popup: "rounded-2xl"},
-  };
-
+  // ✅ useCallback tidak lagi bergantung pada swalTheme
   const fetchProducts = useCallback(async () => {
     setLoading(true);
     const {data, error} = await supabase
@@ -54,7 +57,7 @@ export default function Product({onAdd, onEdit}) {
         icon: "error",
         title: "Gagal memuat data",
         text: error.message,
-        ...swalTheme,
+        ...getSwalTheme(),
       });
       setProducts([]);
     } else {
@@ -125,7 +128,7 @@ export default function Product({onAdd, onEdit}) {
         icon: "info",
         title: "Tambah Produk",
         text: "Navigasi ke halaman tambah produk.",
-        ...swalTheme,
+        ...getSwalTheme(),
       });
   };
 
@@ -148,7 +151,7 @@ export default function Product({onAdd, onEdit}) {
         title: "Edit Produk",
         text: `Edit: ${product.name}`,
         confirmButtonColor: "#0F172A",
-        ...swalTheme,
+        ...getSwalTheme(),
       });
   };
 
@@ -162,8 +165,10 @@ export default function Product({onAdd, onEdit}) {
       confirmButtonText: "Ya, hapus",
       cancelButtonText: "Batal",
       confirmButtonColor: "#DC2626",
-      cancelButtonColor: isDark() ? "#334155" : "#E2E8F0",
-      ...swalTheme,
+      cancelButtonColor: document.documentElement.classList.contains("dark")
+        ? "#334155"
+        : "#E2E8F0",
+      ...getSwalTheme(),
     });
     if (!res.isConfirmed) return;
     const {error} = await supabase
@@ -175,7 +180,7 @@ export default function Product({onAdd, onEdit}) {
         icon: "error",
         title: "Gagal menghapus",
         text: error.message,
-        ...swalTheme,
+        ...getSwalTheme(),
       });
       return;
     }
@@ -186,7 +191,7 @@ export default function Product({onAdd, onEdit}) {
       title: "Terhapus",
       timer: 1200,
       showConfirmButton: false,
-      ...swalTheme,
+      ...getSwalTheme(),
     });
   };
 
@@ -200,7 +205,7 @@ export default function Product({onAdd, onEdit}) {
       showCloseButton: true,
       padding: 0,
       backdrop: "rgba(0,0,0,.75)",
-      ...swalTheme,
+      ...getSwalTheme(),
     });
   };
 
@@ -232,9 +237,7 @@ export default function Product({onAdd, onEdit}) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari produk..."
-            className="w-full rounded-lg border border-line bg-white pl-9 pr-3 py-2 text-sm
-              text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent
-              dark:bg-slate-900 dark:border-slate-800 dark:text-white dark:placeholder:text-slate-500"
+            className="w-full rounded-lg border border-line bg-white pl-9 pr-3 py-2 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent dark:bg-slate-900 dark:border-slate-800 dark:text-white dark:placeholder:text-slate-500"
           />
         </div>
         <ProductFilter filters={filters} onChange={setFilters} />
@@ -319,7 +322,9 @@ export default function Product({onAdd, onEdit}) {
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${stockBadge(p.stock)}`}
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${stockBadge(
+                          p.stock,
+                        )}`}
                       >
                         {Number(p.stock) === 0 ? "Habis" : `${p.stock} pcs`}
                       </span>
@@ -371,8 +376,7 @@ export default function Product({onAdd, onEdit}) {
               disabled={safePage === 1 || loading}
               className="inline-flex items-center gap-1 rounded-md border border-line px-2.5 py-1 hover:bg-surface disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-800 dark:hover:bg-slate-800"
             >
-              <ChevronLeftIcon className="h-3.5 w-3.5" />
-              Prev
+              <ChevronLeftIcon className="h-3.5 w-3.5" /> Prev
             </button>
             {Array.from({length: totalPages}).map((_, i) => {
               const n = i + 1;
@@ -415,8 +419,7 @@ export default function Product({onAdd, onEdit}) {
               disabled={safePage === totalPages || loading}
               className="inline-flex items-center gap-1 rounded-md border border-line px-2.5 py-1 hover:bg-surface disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-800 dark:hover:bg-slate-800"
             >
-              Next
-              <ChevronRightIcon className="h-3.5 w-3.5" />
+              Next <ChevronRightIcon className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>

@@ -42,9 +42,7 @@ export default function UserEdit({userId, onBack}) {
         .select("*")
         .eq("id", userId)
         .single();
-
       if (!alive) return;
-
       if (error) {
         Swal.fire({
           icon: "error",
@@ -60,7 +58,6 @@ export default function UserEdit({userId, onBack}) {
       }
       setLoading(false);
     };
-
     if (userId != null) fetchUser();
     return () => {
       alive = false;
@@ -147,25 +144,20 @@ export default function UserEdit({userId, onBack}) {
       let finalPhoto = original?.[COLUMN] || "";
       if (photoFile)
         finalPhoto = await uploadAvatar(photoFile, form.name, userId);
-
       const payload = {
         name: form.name.trim(),
         email: form.email.trim().toLowerCase(),
         [COLUMN]: finalPhoto,
       };
       if (form.password) payload.password = form.password;
-
       const {error: updateError} = await supabase
         .from("users")
         .update(payload)
         .eq("id", userId);
       if (updateError) throw updateError;
-
       if (photoFile && original?.[COLUMN])
         await removeOldFile(original[COLUMN]);
-
       if (settings.soundNotifications) playNotificationSound();
-
       await Swal.fire({
         icon: "success",
         title: "Berhasil",

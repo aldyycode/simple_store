@@ -36,9 +36,7 @@ export default function ProductEdit({productId, onBack}) {
         .select("*")
         .eq("id", productId)
         .single();
-
       if (!alive) return;
-
       if (error) {
         Swal.fire({
           icon: "error",
@@ -58,7 +56,6 @@ export default function ProductEdit({productId, onBack}) {
       }
       setLoading(false);
     };
-
     if (productId != null) fetchProduct();
     return () => {
       alive = false;
@@ -133,7 +130,6 @@ export default function ProductEdit({productId, onBack}) {
       let finalImage = original?.image || original?.image_url || "";
       if (imageFile)
         finalImage = await uploadToSupabase(imageFile, form.name, productId);
-
       const {error: updateError} = await supabase
         .from("products")
         .update({
@@ -143,15 +139,10 @@ export default function ProductEdit({productId, onBack}) {
           image: finalImage,
         })
         .eq("id", productId);
-
       if (updateError) throw updateError;
-
-      if (imageFile && (original?.image || original?.image_url)) {
+      if (imageFile && (original?.image || original?.image_url))
         await removeOldFile(original?.image || original?.image_url);
-      }
-
       if (settings.soundNotifications) playNotificationSound();
-
       await Swal.fire({
         icon: "success",
         title: "Berhasil",
