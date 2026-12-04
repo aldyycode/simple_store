@@ -22,7 +22,6 @@ const DEFAULT_FILTERS = {
   sort: "default",
 };
 
-// ✅ swalTheme dipindah ke luar komponen
 const getSwalTheme = () => {
   const isDark = document.documentElement.classList.contains("dark");
   return {
@@ -44,14 +43,12 @@ export default function Product({onAdd, onEdit}) {
   const [detailOpen, setDetailOpen] = useState(false);
   const [selected, setSelected] = useState(null);
 
-  // ✅ useCallback tidak lagi bergantung pada swalTheme
   const fetchProducts = useCallback(async () => {
     setLoading(true);
     const {data, error} = await supabase
       .from("products")
       .select("*")
       .order("id", {ascending: true});
-
     if (error) {
       Swal.fire({
         icon: "error",
@@ -60,9 +57,7 @@ export default function Product({onAdd, onEdit}) {
         ...getSwalTheme(),
       });
       setProducts([]);
-    } else {
-      setProducts(data || []);
-    }
+    } else setProducts(data || []);
     setLoading(false);
   }, []);
 
@@ -132,34 +127,33 @@ export default function Product({onAdd, onEdit}) {
       });
   };
 
-  const handleDetail = (product) => {
-    setSelected(product);
+  const handleDetail = (p) => {
+    setSelected(p);
     setDetailOpen(true);
   };
-
   const closeDetail = () => {
     setDetailOpen(false);
     setTimeout(() => setSelected(null), 300);
   };
 
-  const handleEdit = (product) => {
+  const handleEdit = (p) => {
     closeDetail();
-    if (onEdit) onEdit(product);
+    if (onEdit) onEdit(p);
     else
       Swal.fire({
         icon: "info",
         title: "Edit Produk",
-        text: `Edit: ${product.name}`,
+        text: `Edit: ${p.name}`,
         confirmButtonColor: "#0F172A",
         ...getSwalTheme(),
       });
   };
 
-  const handleDelete = async (product) => {
+  const handleDelete = async (p) => {
     closeDetail();
     const res = await Swal.fire({
       title: "Hapus produk?",
-      text: `"${product.name}" akan dihapus permanen.`,
+      text: `"${p.name}" akan dihapus permanen.`,
       icon: "warning",
       showCancelButton: true,
       confirmButtonText: "Ya, hapus",
@@ -171,10 +165,7 @@ export default function Product({onAdd, onEdit}) {
       ...getSwalTheme(),
     });
     if (!res.isConfirmed) return;
-    const {error} = await supabase
-      .from("products")
-      .delete()
-      .eq("id", product.id);
+    const {error} = await supabase.from("products").delete().eq("id", p.id);
     if (error) {
       Swal.fire({
         icon: "error",
@@ -184,7 +175,7 @@ export default function Product({onAdd, onEdit}) {
       });
       return;
     }
-    setProducts((prev) => prev.filter((p) => p.id !== product.id));
+    setProducts((prev) => prev.filter((x) => x.id !== p.id));
     if (settings.soundNotifications) playNotificationSound();
     Swal.fire({
       icon: "success",
@@ -195,11 +186,11 @@ export default function Product({onAdd, onEdit}) {
     });
   };
 
-  const handleZoom = (product) => {
+  const handleZoom = (p) => {
     Swal.fire({
-      imageUrl: product.image || product.image_url,
-      imageAlt: product.name,
-      title: product.name,
+      imageUrl: p.image || p.image_url,
+      imageAlt: p.name,
+      title: p.name,
       width: "min(92vw, 820px)",
       showConfirmButton: false,
       showCloseButton: true,
@@ -210,26 +201,28 @@ export default function Product({onAdd, onEdit}) {
   };
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4 md:space-y-6">
+      {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-ink dark:text-white">
+          <h2 className="text-lg md:text-xl font-semibold text-ink dark:text-white">
             Product
           </h2>
-          <p className="text-sm text-muted dark:text-slate-400">
+          <p className="text-xs md:text-sm text-muted dark:text-slate-400">
             Kelola data produk: {filtered.length} item
           </p>
         </div>
         <button
           onClick={handleAdd}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium transition"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-3 md:px-4 py-2 md:py-2.5 text-xs md:text-sm font-medium transition w-full sm:w-auto"
         >
           <PlusIcon className="h-4 w-4" />
           Tambah Produk
         </button>
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* Toolbar */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:max-w-xs">
           <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted dark:text-slate-400" />
           <input
@@ -243,21 +236,22 @@ export default function Product({onAdd, onEdit}) {
         <ProductFilter filters={filters} onChange={setFilters} />
       </div>
 
+      {/* Tabel — scroll horizontal di mobile */}
       <div className="overflow-hidden rounded-2xl border border-line bg-white dark:bg-slate-900 dark:border-slate-800">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-xs md:text-sm min-w-[560px]">
             <thead>
               <tr className="border-b border-line bg-surface/60 text-left dark:bg-slate-900/60 dark:border-slate-800">
-                <th className="px-4 py-3 font-medium text-muted dark:text-slate-400">
+                <th className="px-3 md:px-4 py-2 md:py-3 font-medium text-muted dark:text-slate-400">
                   Product
                 </th>
-                <th className="px-4 py-3 font-medium text-muted dark:text-slate-400">
+                <th className="px-3 md:px-4 py-2 md:py-3 font-medium text-muted dark:text-slate-400">
                   Price
                 </th>
-                <th className="px-4 py-3 font-medium text-muted dark:text-slate-400">
+                <th className="px-3 md:px-4 py-2 md:py-3 font-medium text-muted dark:text-slate-400">
                   Stock
                 </th>
-                <th className="px-4 py-3 font-medium text-muted dark:text-slate-400 text-right">
+                <th className="px-3 md:px-4 py-2 md:py-3 font-medium text-muted dark:text-slate-400 text-right">
                   Actions
                 </th>
               </tr>
@@ -267,7 +261,7 @@ export default function Product({onAdd, onEdit}) {
                 <tr>
                   <td
                     colSpan={4}
-                    className="px-4 py-12 text-center text-muted dark:text-slate-400"
+                    className="px-4 py-8 md:py-12 text-center text-muted dark:text-slate-400"
                   >
                     Memuat data...
                   </td>
@@ -277,7 +271,7 @@ export default function Product({onAdd, onEdit}) {
                 <tr>
                   <td
                     colSpan={4}
-                    className="px-4 py-12 text-center text-muted dark:text-slate-400"
+                    className="px-4 py-8 md:py-12 text-center text-muted dark:text-slate-400"
                   >
                     Tidak ada produk ditemukan.
                   </td>
@@ -289,68 +283,65 @@ export default function Product({onAdd, onEdit}) {
                     key={p.id}
                     className="hover:bg-surface/50 dark:hover:bg-slate-800/50 transition-colors"
                   >
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
+                    <td className="px-3 md:px-4 py-2 md:py-3">
+                      <div className="flex items-center gap-2 md:gap-3">
                         <button
                           type="button"
                           onClick={() => handleZoom(p)}
-                          title="Lihat gambar"
-                          className="group relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-line dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-accent"
+                          className="group relative h-10 w-10 md:h-12 md:w-12 shrink-0 overflow-hidden rounded-lg border border-line dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-accent"
                         >
                           <img
                             src={p.image || p.image_url}
                             alt={p.name}
-                            className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-110"
+                            className="h-full w-full object-cover"
                             loading="lazy"
                           />
                           <span className="absolute inset-0 flex items-center justify-center bg-black/0 text-white opacity-0 transition group-hover:bg-black/40 group-hover:opacity-100">
-                            <EyeIcon className="h-4 w-4" />
+                            <EyeIcon className="h-3.5 w-3.5 md:h-4 md:w-4" />
                           </span>
                         </button>
                         <div className="min-w-0">
-                          <p className="font-medium text-ink dark:text-white truncate">
+                          <p className="font-medium text-ink dark:text-white truncate max-w-[110px] md:max-w-none">
                             {p.name}
                           </p>
-                          <p className="text-xs text-muted dark:text-slate-400">
+                          <p className="text-[10px] md:text-xs text-muted dark:text-slate-400">
                             ID: #{p.id}
                           </p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-ink dark:text-white whitespace-nowrap">
+                    <td className="px-3 md:px-4 py-2 md:py-3 text-ink dark:text-white whitespace-nowrap">
                       {formatRupiah(p.price)}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 md:px-4 py-2 md:py-3">
                       <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${stockBadge(
-                          p.stock,
-                        )}`}
+                        className={`inline-flex rounded-full px-2 md:px-2.5 py-0.5 text-[10px] md:text-xs font-medium ${stockBadge(p.stock)}`}
                       >
                         {Number(p.stock) === 0 ? "Habis" : `${p.stock} pcs`}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1">
+                    <td className="px-3 md:px-4 py-2 md:py-3">
+                      <div className="flex items-center justify-end gap-0.5 md:gap-1">
                         <button
                           onClick={() => handleDetail(p)}
                           title="Detail"
-                          className="rounded-md p-2 text-muted hover:bg-surface hover:text-ink transition dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                          className="rounded-md p-1.5 md:p-2 text-muted hover:bg-surface hover:text-ink dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
                         >
-                          <EyeIcon className="h-4 w-4" />
+                          <EyeIcon className="h-3.5 w-3.5 md:h-4 md:w-4" />
                         </button>
                         <button
                           onClick={() => handleEdit(p)}
                           title="Edit"
-                          className="rounded-md p-2 text-muted hover:bg-sky-50 hover:text-sky-600 transition dark:text-slate-400 dark:hover:bg-sky-500/10 dark:hover:text-sky-400"
+                          className="rounded-md p-1.5 md:p-2 text-muted hover:bg-sky-50 hover:text-sky-600 dark:text-slate-400 dark:hover:bg-sky-500/10 dark:hover:text-sky-400"
                         >
-                          <PencilSquareIcon className="h-4 w-4" />
+                          <PencilSquareIcon className="h-3.5 w-3.5 md:h-4 md:w-4" />
                         </button>
                         <button
                           onClick={() => handleDelete(p)}
                           title="Delete"
-                          className="rounded-md p-2 text-muted hover:bg-rose-50 hover:text-rose-600 transition dark:text-slate-400 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
+                          className="rounded-md p-1.5 md:p-2 text-muted hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
                         >
-                          <TrashIcon className="h-4 w-4" />
+                          <TrashIcon className="h-3.5 w-3.5 md:h-4 md:w-4" />
                         </button>
                       </div>
                     </td>
@@ -360,8 +351,9 @@ export default function Product({onAdd, onEdit}) {
           </table>
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-t border-line px-4 py-3 text-xs text-muted dark:border-slate-800 dark:text-slate-400">
-          <span>
+        {/* Pagination */}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-t border-line px-3 md:px-4 py-2 md:py-3 text-[10px] md:text-xs text-muted dark:border-slate-800 dark:text-slate-400">
+          <span className="text-center sm:text-left">
             Menampilkan{" "}
             <b className="text-ink dark:text-white">
               {filtered.length === 0 ? 0 : startIdx + 1}–
@@ -370,18 +362,19 @@ export default function Product({onAdd, onEdit}) {
             dari <b className="text-ink dark:text-white">{filtered.length}</b>{" "}
             produk
           </span>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center justify-center gap-1">
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={safePage === 1 || loading}
-              className="inline-flex items-center gap-1 rounded-md border border-line px-2.5 py-1 hover:bg-surface disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-800 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1 rounded-md border border-line px-2 md:px-2.5 py-1 hover:bg-surface disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-800 dark:hover:bg-slate-800"
             >
-              <ChevronLeftIcon className="h-3.5 w-3.5" /> Prev
+              <ChevronLeftIcon className="h-3 w-3 md:h-3.5 md:w-3.5" />
+              <span className="hidden sm:inline">Prev</span>
             </button>
             {Array.from({length: totalPages}).map((_, i) => {
               const n = i + 1;
               const visible =
-                totalPages <= 5 ||
+                totalPages <= 3 ||
                 n === 1 ||
                 n === totalPages ||
                 Math.abs(n - safePage) <= 1;
@@ -404,11 +397,7 @@ export default function Product({onAdd, onEdit}) {
                 <button
                   key={n}
                   onClick={() => setPage(n)}
-                  className={`rounded-md border px-2.5 py-1 transition ${
-                    n === safePage
-                      ? "border-accent bg-surface text-ink dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                      : "border-line hover:bg-surface dark:border-slate-800 dark:hover:bg-slate-800"
-                  }`}
+                  className={`rounded-md border px-2 md:px-2.5 py-1 transition ${n === safePage ? "border-accent bg-surface text-ink dark:border-slate-700 dark:bg-slate-800 dark:text-white" : "border-line hover:bg-surface dark:border-slate-800 dark:hover:bg-slate-800"}`}
                 >
                   {n}
                 </button>
@@ -417,9 +406,10 @@ export default function Product({onAdd, onEdit}) {
             <button
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={safePage === totalPages || loading}
-              className="inline-flex items-center gap-1 rounded-md border border-line px-2.5 py-1 hover:bg-surface disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-800 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1 rounded-md border border-line px-2 md:px-2.5 py-1 hover:bg-surface disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-800 dark:hover:bg-slate-800"
             >
-              Next <ChevronRightIcon className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Next</span>
+              <ChevronRightIcon className="h-3 w-3 md:h-3.5 md:w-3.5" />
             </button>
           </div>
         </div>

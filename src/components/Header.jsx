@@ -41,12 +41,12 @@ export default function Header({
 
   return (
     <header
-      className="sticky top-0 z-20 flex h-16 items-center justify-between
-      border-b border-line bg-surface/80 backdrop-blur px-4 sm:px-6
+      className="sticky top-0 z-20 flex h-14 md:h-16 items-center justify-between
+      border-b border-line bg-surface/80 backdrop-blur px-3 sm:px-4 md:px-6
       dark:bg-slate-900/80 dark:border-slate-800"
     >
       {/* Kiri */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 md:gap-3 min-w-0">
         <button
           onClick={onOpenMobile}
           className="md:hidden rounded-md p-2 text-muted hover:bg-line hover:text-ink
@@ -70,20 +70,21 @@ export default function Header({
         </button>
 
         <div className="min-w-0">
-          <p className="text-xs text-muted leading-tight dark:text-slate-400">
+          <p className="text-[10px] md:text-xs text-muted leading-tight dark:text-slate-400 truncate">
             Admin / {pageTitle}
           </p>
-          <h1 className="truncate text-base font-semibold text-ink leading-tight dark:text-white">
+          <h1 className="truncate text-sm md:text-base font-semibold text-ink leading-tight dark:text-white">
             {pageTitle}
           </h1>
         </div>
       </div>
 
       {/* Kanan */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1 md:gap-2 shrink-0">
+        {/* Bantuan shortcut — hanya desktop */}
         <button
           onClick={onShowHelp}
-          className="rounded-md p-2 text-muted hover:bg-line hover:text-ink transition
+          className="hidden md:inline-flex rounded-md p-2 text-muted hover:bg-line hover:text-ink transition
             dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
           aria-label="Bantuan shortcut"
           title="Shortcut keyboard (?)"
@@ -93,10 +94,9 @@ export default function Header({
 
         <button
           onClick={toggleTheme}
-          className="rounded-md p-2 text-muted hover:bg-line hover:text-ink transition
+          className="rounded-md p-1.5 md:p-2 text-muted hover:bg-line hover:text-ink transition
             dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
           aria-label="Toggle tema"
-          title={theme === "dark" ? "Mode terang" : "Mode gelap"}
         >
           {theme === "dark" ? (
             <SunIcon className="h-5 w-5" />
@@ -112,16 +112,16 @@ export default function Header({
               setOpenNotif((v) => !v);
               setOpenProfile(false);
             }}
-            className="relative rounded-md p-2 text-muted hover:bg-line hover:text-ink
+            className="relative rounded-md p-1.5 md:p-2 text-muted hover:bg-line hover:text-ink
               dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
             aria-label="Notifikasi"
           >
             <BellIcon className="h-5 w-5" />
-            <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-surface dark:ring-slate-900" />
+            <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-surface dark:ring-slate-900" />
           </button>
 
           <div
-            className={`absolute right-0 mt-2 w-72 origin-top-right rounded-xl border border-line
+            className={`absolute right-0 mt-2 w-[calc(100vw-1.5rem)] max-w-xs sm:w-72 origin-top-right rounded-xl border border-line
               bg-white shadow-lg transition-all duration-150
               dark:bg-slate-900 dark:border-slate-800
               ${
@@ -149,19 +149,23 @@ export default function Header({
               setOpenProfile((v) => !v);
               setOpenNotif(false);
             }}
-            className="flex items-center gap-2 rounded-full pl-1 pr-2 py-1 hover:bg-line
-      dark:hover:bg-slate-800"
+            className="flex items-center gap-1 md:gap-2 rounded-full pl-1 pr-1 md:pr-2 py-1 hover:bg-line
+              dark:hover:bg-slate-800"
             aria-label="Menu profil"
           >
             <AdminAvatar admin={admin} size="sm" />
-            <ChevronDownIcon className="h-4 w-4 text-muted dark:text-slate-400" />
+            <ChevronDownIcon className="hidden md:block h-4 w-4 text-muted dark:text-slate-400" />
           </button>
 
           <div
-            className={`absolute right-0 mt-2 w-52 origin-top-right rounded-xl border border-line
-      bg-white shadow-lg transition-all duration-150
-      dark:bg-slate-900 dark:border-slate-800
-      ${openProfile ? "opacity-100 scale-100 pointer-events-auto" : "opacity-0 scale-95 pointer-events-none"}`}
+            className={`absolute right-0 mt-2 w-[calc(100vw-1.5rem)] max-w-xs sm:w-56 origin-top-right rounded-xl border border-line
+              bg-white shadow-lg transition-all duration-150
+              dark:bg-slate-900 dark:border-slate-800
+              ${
+                openProfile
+                  ? "opacity-100 scale-100 pointer-events-auto"
+                  : "opacity-0 scale-95 pointer-events-none"
+              }`}
           >
             <div className="flex items-center gap-2 px-4 py-3 border-b border-line dark:border-slate-800">
               <AdminAvatar admin={admin} size="md" />
@@ -182,7 +186,7 @@ export default function Header({
                     onShowProfile?.();
                   }}
                   className="w-full px-4 py-2 text-left hover:bg-surface hover:text-ink
-      dark:hover:bg-slate-800 dark:hover:text-white"
+                    dark:hover:bg-slate-800 dark:hover:text-white"
                 >
                   Profile
                 </button>
@@ -194,7 +198,7 @@ export default function Header({
                     onShowSettings?.();
                   }}
                   className="w-full px-4 py-2 text-left hover:bg-surface hover:text-ink
-      dark:hover:bg-slate-800 dark:hover:text-white"
+                    dark:hover:bg-slate-800 dark:hover:text-white"
                 >
                   Settings
                 </button>
@@ -203,7 +207,7 @@ export default function Header({
                 <button
                   onClick={logout}
                   className="w-full px-4 py-2 text-left text-rose-600 hover:bg-rose-50
-      dark:text-rose-400 dark:hover:bg-rose-500/10"
+                    dark:text-rose-400 dark:hover:bg-rose-500/10"
                 >
                   Logout
                 </button>

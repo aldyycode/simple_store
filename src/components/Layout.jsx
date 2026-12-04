@@ -16,12 +16,10 @@ export default function Layout({children, onShowProfile, onShowSettings}) {
   const [pageTitle, setPageTitle] = useState("Dashboard");
   const [helpOpen, setHelpOpen] = useState(false);
 
-  // Sync sidebar default
   useEffect(() => {
     setCollapsed(settings.sidebarDefaultCollapsed);
   }, [settings.sidebarDefaultCollapsed]);
 
-  // Auto logout idle
   useEffect(() => {
     const minutes = settings.autoLogoutMinutes;
     if (!minutes || minutes <= 0) return;
@@ -31,11 +29,9 @@ export default function Layout({children, onShowProfile, onShowSettings}) {
       clearTimeout(timer);
       timer = setTimeout(() => logout(), minutes * 60 * 1000);
     };
-
     const events = ["mousemove", "keydown", "click", "scroll", "touchstart"];
     events.forEach((ev) => window.addEventListener(ev, reset));
     reset();
-
     return () => {
       clearTimeout(timer);
       events.forEach((ev) => window.removeEventListener(ev, reset));
@@ -80,7 +76,7 @@ export default function Layout({children, onShowProfile, onShowSettings}) {
         />
 
         <main className="flex-1 overflow-y-auto bg-white dark:bg-slate-950">
-          <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+          <div className="mx-auto w-full max-w-7xl px-3 sm:px-4 md:px-6 lg:px-8 py-4 md:py-6">
             {typeof children === "function"
               ? children(pageTitle, navigate)
               : children}

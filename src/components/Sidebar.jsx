@@ -58,14 +58,14 @@ export default function Sidebar({
         bg-surface border-r border-line
         dark:bg-slate-900 dark:border-slate-800
         transform transition-all duration-300 ease-in-out
-        w-64 ${width}
+        w-[260px] sm:w-64 ${width}
         ${mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}
       `}
     >
       {/* Logo */}
-      <div className="flex h-16 items-center justify-between px-4 border-b border-line dark:border-slate-800">
+      <div className="flex h-14 md:h-16 items-center justify-between px-3 md:px-4 border-b border-line dark:border-slate-800">
         <div className="flex items-center gap-2 overflow-hidden">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-sm font-semibold">
+          <div className="flex h-8 w-8 md:h-9 md:w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-xs md:text-sm font-semibold">
             A
           </div>
           <span
@@ -77,7 +77,7 @@ export default function Sidebar({
         </div>
         <button
           onClick={onCloseMobile}
-          className="md:hidden rounded-md p-1.5 text-muted hover:bg-line dark:text-slate-400 dark:hover:bg-slate-800"
+          className="md:hidden rounded-md p-2 text-muted hover:bg-line dark:text-slate-400 dark:hover:bg-slate-800"
           aria-label="Tutup sidebar"
         >
           <XMarkIcon className="h-5 w-5" />
@@ -85,7 +85,7 @@ export default function Sidebar({
       </div>
 
       {/* Menu */}
-      <nav className="flex-1 overflow-y-auto px-2 py-4">
+      <nav className="flex-1 overflow-y-auto px-2 py-3 md:py-4">
         <ul className="space-y-1">
           {MENU.map((item) => {
             const Icon = item.icon;
@@ -102,7 +102,7 @@ export default function Sidebar({
                   onMouseLeave={() => setHovered(null)}
                   onFocus={() => setHovered(item.key)}
                   onBlur={() => setHovered(null)}
-                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors border-l-2
+                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 md:py-2.5 text-sm font-medium transition-colors border-l-2
                     ${
                       active
                         ? "bg-white text-ink shadow-sm ring-1 ring-line border-accent dark:bg-slate-800 dark:text-white dark:ring-slate-700"
@@ -132,9 +132,9 @@ export default function Sidebar({
       </nav>
 
       {/* Profil / Logout */}
-      <div className="border-t border-line dark:border-slate-800 p-3">
+      <div className="border-t border-line dark:border-slate-800 p-2 md:p-3">
         <div
-          className={`flex items-center gap-3 rounded-lg px-2 py-2
+          className={`flex items-center gap-2 md:gap-3 rounded-lg px-1.5 md:px-2 py-1.5 md:py-2
             ${collapsed ? "md:justify-center" : ""}`}
         >
           <AdminAvatar admin={admin} size="md" />
