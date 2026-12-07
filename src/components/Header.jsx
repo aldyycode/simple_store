@@ -212,6 +212,14 @@ export default function Header({
                   Logout
                 </button>
               </li>
+              <li>
+                <button
+                  onClick={() => (window.location.hash = "#/shop")}
+                  className="rounded-md px-3 py-1.5 text-xs font-medium text-accent border border-accent/30 hover:bg-accent-soft transition"
+                >
+                  Lihat Toko →
+                </button>
+              </li>
             </ul>
           </div>
         </div>

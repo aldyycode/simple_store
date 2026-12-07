@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useState, useEffect} from "react";
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Dashboard from "./pages/Dashboard";
@@ -10,16 +10,37 @@ import UserForm from "./pages/UserForm";
 import UserEdit from "./pages/UserEdit";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
+import CustomerApp from "./customer/CustomerApp";
 
 export default function App() {
+  // ✅ SEMUA useState dipanggil di atas, sebelum early return apa pun
+  const [route, setRoute] = useState(() =>
+    window.location.hash.startsWith("#/shop") ? "customer" : "admin",
+  );
   const [productView, setProductView] = useState({name: "list", id: null});
   const [userView, setUserView] = useState({name: "list", id: null});
   const [showProfile, setShowProfile] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
 
+  useEffect(() => {
+    const onHash = () => {
+      setRoute(
+        window.location.hash.startsWith("#/shop") ? "customer" : "admin",
+      );
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
   const resetProduct = () => setProductView({name: "list", id: null});
   const resetUser = () => setUserView({name: "list", id: null});
 
+  // ================= CUSTOMER =================
+  if (route === "customer") {
+    return <CustomerApp />;
+  }
+
+  // ================= ADMIN =================
   return (
     <ProtectedRoute>
       <Layout
