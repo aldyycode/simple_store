@@ -7,6 +7,7 @@ import {
   SunIcon,
   MoonIcon,
   QuestionMarkCircleIcon,
+  ArrowTopRightOnSquareIcon,
 } from "@heroicons/react/24/outline";
 import {useTheme} from "../context/ThemeContext";
 import {useAuth} from "../context/AuthContext";
@@ -38,6 +39,10 @@ export default function Header({
     document.addEventListener("mousedown", onClick);
     return () => document.removeEventListener("mousedown", onClick);
   }, []);
+
+  const goToShop = () => {
+    window.location.hash = "#/shop";
+  };
 
   return (
     <header
@@ -81,6 +86,29 @@ export default function Header({
 
       {/* Kanan */}
       <div className="flex items-center gap-1 md:gap-2 shrink-0">
+        {/* ✅ Tombol Lihat Toko — desktop */}
+        <button
+          onClick={goToShop}
+          className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-accent/30
+            bg-accent-soft px-3 py-1.5 text-xs font-medium text-accent
+            hover:bg-accent hover:text-white transition-colors"
+          title="Buka toko di tab yang sama"
+        >
+          <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" />
+          Lihat Toko
+        </button>
+
+        {/* ✅ Tombol Lihat Toko — mobile (ikon saja) */}
+        <button
+          onClick={goToShop}
+          className="md:hidden inline-flex items-center justify-center rounded-md p-2
+            text-accent bg-accent-soft hover:bg-accent hover:text-white transition-colors"
+          title="Lihat Toko"
+          aria-label="Lihat Toko"
+        >
+          <ArrowTopRightOnSquareIcon className="h-5 w-5" />
+        </button>
+
         {/* Bantuan shortcut — hanya desktop */}
         <button
           onClick={onShowHelp}
@@ -92,11 +120,13 @@ export default function Header({
           <QuestionMarkCircleIcon className="h-5 w-5" />
         </button>
 
+        {/* Theme toggle */}
         <button
           onClick={toggleTheme}
           className="rounded-md p-1.5 md:p-2 text-muted hover:bg-line hover:text-ink transition
             dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
           aria-label="Toggle tema"
+          title={theme === "dark" ? "Mode terang" : "Mode gelap"}
         >
           {theme === "dark" ? (
             <SunIcon className="h-5 w-5" />
@@ -205,19 +235,23 @@ export default function Header({
               </li>
               <li>
                 <button
+                  onClick={() => {
+                    setOpenProfile(false);
+                    goToShop();
+                  }}
+                  className="w-full px-4 py-2 text-left hover:bg-surface hover:text-ink
+                    md:hidden dark:hover:bg-slate-800 dark:hover:text-white"
+                >
+                  Lihat Toko
+                </button>
+              </li>
+              <li>
+                <button
                   onClick={logout}
                   className="w-full px-4 py-2 text-left text-rose-600 hover:bg-rose-50
                     dark:text-rose-400 dark:hover:bg-rose-500/10"
                 >
                   Logout
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => (window.location.hash = "#/shop")}
-                  className="rounded-md px-3 py-1.5 text-xs font-medium text-accent border border-accent/30 hover:bg-accent-soft transition"
-                >
-                  Lihat Toko →
                 </button>
               </li>
             </ul>
