@@ -45,7 +45,7 @@ export default function Header({
   };
 
   return (
-    <header?
+    <header
       className="sticky top-0 z-20 flex h-14 md:h-16 items-center justify-between
       border-b border-line bg-surface/80 backdrop-blur px-3 sm:px-4 md:px-6
       dark:bg-slate-900/80 dark:border-slate-800"
@@ -258,6 +258,6 @@ export default function Header({
           </div>
         </div>
       </div>
-    </header?\>
+    </header>
   );
 }
