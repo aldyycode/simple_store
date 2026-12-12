@@ -14,7 +14,7 @@ export default function ProductDetail({productId, navigate}) {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [qty, setQty] = useState(1);
-  const [activeImage, setActiveImage] = useState(0);
+  // ✅ activeImage & setActiveImage dihapus karena tidak dipakai
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -129,7 +129,13 @@ export default function ProductDetail({productId, navigate}) {
             <div className="mt-2 flex items-center gap-2 text-sm">
               <span className="text-muted dark:text-slate-400">Stok:</span>
               <span
-                className={`font-medium ${habis ? "text-rose-600" : stock < 10 ? "text-amber-600" : "text-emerald-600"}`}
+                className={`font-medium ${
+                  habis
+                    ? "text-rose-600"
+                    : stock < 10
+                      ? "text-amber-600"
+                      : "text-emerald-600"
+                }`}
               >
                 {habis ? "Habis" : `${stock} tersedia`}
               </span>
